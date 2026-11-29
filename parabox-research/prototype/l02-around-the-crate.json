@@ -1,0 +1,40 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l02-around-the-crate",
+  "title": "绕到箱后",
+  "concept": "sokoban",
+  "intent": "先在开阔处绕到实心箱的南侧，再把箱推向北侧货位。",
+  "open_questions": [
+    "教学提示何时提醒玩家换站位，留待交互原型决定。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#######",
+          "#..g..#",
+          "#@.o..#",
+          "#.....#",
+          "#######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      }
+    ],
+    "boxes": [],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

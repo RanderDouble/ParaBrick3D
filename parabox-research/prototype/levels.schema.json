@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/parabox-research/levels.schema.json",
+  "title": "递归箱子教学关卡设计草图",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "status",
+    "id",
+    "title",
+    "concept",
+    "intent",
+    "grid",
+    "decoration"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "levels.schema.json"
+    },
+    "format_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "design_sketch_unverified",
+        "prototype_verified",
+        "published"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "concept": {
+      "enum": [
+        "sokoban",
+        "enter_exit",
+        "two_layers",
+        "self_reference"
+      ]
+    },
+    "intent": {
+      "$ref": "#/$defs/text"
+    },
+    "open_questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "grid": {
+      "$ref": "#/$defs/grid"
+    },
+    "decoration": {
+      "$ref": "#/$defs/decoration"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rows",
+        "hsv",
+        "exit_box"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[#.@ogpB]+$"
+          }
+        },
+        "hsv": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "exit_box": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "room",
+        "at",
+        "interior_room",
+        "movable",
+        "flip_h"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "room": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "interior_room": {
+          "$ref": "#/$defs/id"
+        },
+        "movable": {
+          "type": "boolean"
+        },
+        "flip_h": {
+          "type": "boolean"
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_room",
+        "rooms",
+        "boxes",
+        "rules"
+      ],
+      "properties": {
+        "root_room": {
+          "$ref": "#/$defs/id"
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/room"
+          }
+        },
+        "boxes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/box"
+          }
+        },
+        "rules": {
+          "const": "push-enter-v1"
+        }
+      }
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "quaternion": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number"
+      }
+    },
+    "trs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "translation",
+        "rotation_xyzw",
+        "scale"
+      ],
+      "properties": {
+        "translation": {
+          "$ref": "#/$defs/vec3"
+        },
+        "rotation_xyzw": {
+          "$ref": "#/$defs/quaternion"
+        },
+        "scale": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "decoration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objects",
+        "materials",
+        "lights"
+      ],
+      "properties": {
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "trs"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "$ref": "#/$defs/id"
+              },
+              "trs": {
+                "$ref": "#/$defs/trs"
+              },
+              "material": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "lights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "trs"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "$ref": "#/$defs/id"
+              },
+              "trs": {
+                "$ref": "#/$defs/trs"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

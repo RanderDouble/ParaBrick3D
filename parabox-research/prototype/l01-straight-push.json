@@ -1,0 +1,38 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l01-straight-push",
+  "title": "直推",
+  "concept": "sokoban",
+  "intent": "把一个实心箱沿直线推到货位。",
+  "open_questions": [
+    "确定完成判定是在推动之后立即触发，还是在整步结算之后触发。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#######",
+          "#@.og.#",
+          "#######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      }
+    ],
+    "boxes": [],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

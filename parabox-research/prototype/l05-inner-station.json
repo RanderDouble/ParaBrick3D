@@ -1,0 +1,95 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l05-inner-station",
+  "title": "第二层标记",
+  "concept": "two_layers",
+  "intent": "沿外廊、前室、里室的两次进箱找到里室里的玩家目标点。",
+  "open_questions": [
+    "确定两次进入各自的落点映射和相邻层之间的移动结算顺序。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#######",
+          "#...B.#",
+          "#.###.#",
+          "#@....#",
+          "#######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "##.##",
+          "..#..",
+          "..B..",
+          ".....",
+          "##.##"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.6,
+          0.65,
+          0.82
+        ]
+      },
+      {
+        "id": "station",
+        "rows": [
+          "##.##",
+          "...p.",
+          ".##..",
+          ".....",
+          "##.##"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.39,
+          0.65,
+          0.79
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 4,
+          "y": 1
+        },
+        "interior_room": "hall",
+        "movable": false,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "hall",
+        "at": {
+          "x": 2,
+          "y": 2
+        },
+        "interior_room": "station",
+        "movable": false,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

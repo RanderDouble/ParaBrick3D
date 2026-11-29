@@ -1,0 +1,106 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l08-loop-and-return",
+  "title": "环路后回到外廊",
+  "concept": "self_reference",
+  "intent": "从外廊经过前室进入有自引用箱的里室，尝试处理里室货位并沿进入路径返回外廊玩家目标。",
+  "open_questions": [
+    "确认递归重入后的状态归属、跨隔间运箱条件、退出上下文及循环终止策略。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#@......#",
+          "#.#####.#",
+          "#..B...p#",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "##.###",
+          "......",
+          "..#B..",
+          "......",
+          "###.##"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.6,
+          0.65,
+          0.82
+        ]
+      },
+      {
+        "id": "loop",
+        "rows": [
+          "##.###.##",
+          "#o..#...#",
+          "..B.#.g..",
+          "#...#...#",
+          "##.###.##"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.39,
+          0.65,
+          0.79
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 3
+        },
+        "interior_room": "hall",
+        "movable": false,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "hall",
+        "at": {
+          "x": 3,
+          "y": 2
+        },
+        "interior_room": "loop",
+        "movable": false,
+        "flip_h": false
+      },
+      {
+        "id": "box-3",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 2
+        },
+        "interior_room": "loop",
+        "movable": false,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

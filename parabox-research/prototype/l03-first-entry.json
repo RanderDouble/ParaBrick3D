@@ -1,0 +1,67 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l03-first-entry",
+  "title": "箱里有一格货位",
+  "concept": "enter_exit",
+  "intent": "接近第一个可进入箱，并在小房间内把实心箱推到货位。",
+  "open_questions": [
+    "确定进入尝试的触发条件、落点和推箱与进箱的优先序。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#######",
+          "#@.B..#",
+          "#.....#",
+          "#######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      },
+      {
+        "id": "workroom",
+        "rows": [
+          "##.##",
+          ".....",
+          "..o..",
+          "..g..",
+          "##.##"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.6,
+          0.65,
+          0.82
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 1
+        },
+        "interior_room": "workroom",
+        "movable": false,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l06-deliver-and-return",
+  "title": "内室交货",
+  "concept": "two_layers",
+  "intent": "尝试把前室的实心箱送入里室货位，再经过前室回到外廊的玩家目标点。",
+  "open_questions": [
+    "确认实心箱是否允许跨层，以及返回两层时如何确定所属箱实例。若实心箱无法跨层，应调整教学目标和布局。"
+  ],
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "########",
+          "#@.....#",
+          "#..B...#",
+          "#....p.#",
+          "########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "##.###",
+          "......",
+          "..oB..",
+          "......",
+          "###.##"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.6,
+          0.65,
+          0.82
+        ]
+      },
+      {
+        "id": "station",
+        "rows": [
+          "##.##",
+          ".....",
+          "..g..",
+          "#....",
+          "##.##"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.39,
+          0.65,
+          0.79
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 2
+        },
+        "interior_room": "hall",
+        "movable": false,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "hall",
+        "at": {
+          "x": 3,
+          "y": 2
+        },
+        "interior_room": "station",
+        "movable": false,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

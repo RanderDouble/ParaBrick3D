@@ -1,0 +1,39 @@
+# Commercial game files (local REA reference only - NEVER commit)
+Patrick's Parabox/
+
+# Large raw REA evidence dumps (~57MB)
+parabox-research/*-evidence.json
+
+# Build artifacts
+build/
+build-*/
+cmake-build-*/
+out/
+ParaBrick3D/build/
+ParaBrick3D/build-*/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+compile_commands.json
+
+# Python / temp
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.cache/
+.DS_Store
+Thumbs.db
+*~
+*.swp

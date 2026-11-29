@@ -1,0 +1,52 @@
+{
+  "$schema": "levels.schema.json",
+  "format_version": "1.0",
+  "status": "design_sketch_unverified",
+  "id": "l07-same-plan",
+  "title": "同一张平面图",
+  "concept": "self_reference",
+  "intent": "从一侧隔间观察自引用箱指向本房间，试着经过一次自引用到达另一侧的玩家目标点。",
+  "open_questions": [
+    "确定自引用进入是否建立一个新的路径上下文，以及入口映射能否使这一草图连接两侧。"
+  ],
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "##.##.##",
+          "#@..#.p#",
+          "...B#...",
+          "#...#..#",
+          "##.##.##"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.68
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "loop",
+        "at": {
+          "x": 3,
+          "y": 2
+        },
+        "interior_room": "loop",
+        "movable": false,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}
