@@ -1,0 +1,8 @@
+FROM docker.io/library/debian:bullseye
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i '/bullseye-security/d' /etc/apt/sources.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        g++-aarch64-linux-gnu && \
+    rm -rf /var/lib/apt/lists/*

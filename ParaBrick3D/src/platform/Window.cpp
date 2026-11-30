@@ -2,9 +2,12 @@
 
 #include <SDL.h>
 
+#include <cmath>
+#include <filesystem>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace parabrick {
 namespace {
@@ -36,11 +39,69 @@ bool repeatable(Action action) {
         || action == Action::Right || action == Action::OrbitLeft || action == Action::OrbitRight;
 }
 
+std::optional<Action> controllerAction(Uint8 button) {
+    switch (button) {
+        case SDL_CONTROLLER_BUTTON_DPAD_UP: return Action::Up;
+        case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return Action::Down;
+        case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return Action::Left;
+        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return Action::Right;
+        case SDL_CONTROLLER_BUTTON_A: return Action::Confirm;
+        case SDL_CONTROLLER_BUTTON_B: return Action::Undo;
+        case SDL_CONTROLLER_BUTTON_X: return Action::Reset;
+        case SDL_CONTROLLER_BUTTON_Y: return Action::Fit;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return Action::OrbitLeft;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::OrbitRight;
+        case SDL_CONTROLLER_BUTTON_BACK: return Action::ToggleMode;
+        case SDL_CONTROLLER_BUTTON_START: return Action::ResetCamera;
+        default: return std::nullopt;
+    }
+}
+
+std::optional<Action> leftStickAction(SDL_GameController* controller, bool& engaged) {
+    constexpr int pressThreshold = 16000;
+    constexpr int releaseThreshold = 8000;
+    const int horizontal = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX);
+    const int vertical = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTY);
+    const int horizontalMagnitude = std::abs(horizontal);
+    const int verticalMagnitude = std::abs(vertical);
+
+    if (engaged) {
+        if (horizontalMagnitude <= releaseThreshold && verticalMagnitude <= releaseThreshold) {
+            engaged = false;
+        }
+        return std::nullopt;
+    }
+    if (horizontalMagnitude < pressThreshold && verticalMagnitude < pressThreshold) {
+        return std::nullopt;
+    }
+
+    engaged = true;
+    if (horizontalMagnitude >= verticalMagnitude) {
+        return horizontal < 0 ? Action::Left : Action::Right;
+    }
+    return vertical < 0 ? Action::Up : Action::Down;
+}
+
+float controllerAxis(SDL_GameController* controller, SDL_GameControllerAxis axis) {
+    constexpr int deadzone = 8000;
+    const int value = SDL_GameControllerGetAxis(controller, axis);
+    const int magnitude = std::abs(value);
+    if (magnitude <= deadzone) return 0.0F;
+    const int limit = value < 0 ? -SDL_JOYSTICK_AXIS_MIN : SDL_JOYSTICK_AXIS_MAX;
+    const float normalized = static_cast<float>(magnitude - deadzone) / (limit - deadzone);
+    return value < 0 ? -normalized : normalized;
+}
+
 }
 
 Window::Window() {
     SDL_SetMainReady();
-    checkSdl(SDL_Init(SDL_INIT_VIDEO), "SDL_Init");
+    checkSdl(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER), "SDL_Init");
+    constexpr const char* mappingPath = "/usr/trimui/gamecontrollerdb.txt";
+    const int mappings = SDL_GameControllerAddMappingsFromFile(mappingPath);
+    if (mappings < 0 && std::filesystem::exists(mappingPath)) {
+        checkSdl(mappings, "SDL_GameControllerAddMappingsFromFile");
+    }
     checkSdl(SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES), "GLES profile");
     checkSdl(SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3), "GLES major version");
     checkSdl(SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0), "GLES minor version");
@@ -51,15 +112,34 @@ Window::Window() {
     if (!window_) throw std::runtime_error(std::string("SDL_CreateWindow: ") + SDL_GetError());
     context_ = SDL_GL_CreateContext(window_);
     if (!context_) throw std::runtime_error(std::string("SDL_GL_CreateContext: ") + SDL_GetError());
+
+    const int joystickCount = SDL_NumJoysticks();
+    for (int deviceIndex = 0; deviceIndex < joystickCount; ++deviceIndex) {
+        openController(deviceIndex);
+    }
 }
 
 Window::~Window() {
+    controllers_.clear();
     SDL_GL_DeleteContext(context_);
     SDL_DestroyWindow(window_);
     SDL_Quit();
 }
 
-Input Window::pollInput() const {
+void Window::openController(int deviceIndex) {
+    if (!SDL_IsGameController(deviceIndex)) return;
+    const SDL_JoystickID instanceId = SDL_JoystickGetDeviceInstanceID(deviceIndex);
+    if (instanceId < 0 || controllers_.find(instanceId) != controllers_.end()) return;
+
+    Controller controller;
+    controller.handle.reset(SDL_GameControllerOpen(deviceIndex));
+    if (!controller.handle) {
+        throw std::runtime_error(std::string("SDL_GameControllerOpen: ") + SDL_GetError());
+    }
+    controllers_.emplace(instanceId, std::move(controller));
+}
+
+Input Window::pollInput() {
     Input input;
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -88,9 +168,45 @@ Input Window::pollInput() const {
                 input.zoom += static_cast<float>(event.wheel.y)
                             * (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1.0F : 1.0F);
                 break;
+            case SDL_CONTROLLERDEVICEADDED:
+                openController(event.cdevice.which);
+                break;
+            case SDL_CONTROLLERDEVICEREMOVED:
+                controllers_.erase(event.cdevice.which);
+                break;
+            case SDL_CONTROLLERBUTTONDOWN: {
+                const auto controller = controllers_.find(event.cbutton.which);
+                if (controller == controllers_.end()) break;
+                const Uint8 button = event.cbutton.button;
+                SDL_GameController* handle = controller->second.handle.get();
+                if ((button == SDL_CONTROLLER_BUTTON_BACK || button == SDL_CONTROLLER_BUTTON_START)
+                    && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_BACK)
+                    && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_START)) {
+                    input.quit = true;
+                    break;
+                }
+                if (const auto action = controllerAction(button)) {
+                    input.actions.push_back(*action);
+                }
+                break;
+            }
             default:
                 break;
         }
+    }
+
+    constexpr float orbitPixelsPerFrame = 6.0F;
+    constexpr float zoomStepsPerFrame = 0.15F;
+    for (auto& entry : controllers_) {
+        Controller& controller = entry.second;
+        SDL_GameController* handle = controller.handle.get();
+        if (const auto action = leftStickAction(handle, controller.leftStickEngaged)) {
+            input.actions.push_back(*action);
+        }
+        input.orbitX += controllerAxis(handle, SDL_CONTROLLER_AXIS_RIGHTX) * orbitPixelsPerFrame;
+        input.orbitY += controllerAxis(handle, SDL_CONTROLLER_AXIS_RIGHTY) * orbitPixelsPerFrame;
+        input.zoom += (controllerAxis(handle, SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+                     - controllerAxis(handle, SDL_CONTROLLER_AXIS_TRIGGERLEFT)) * zoomStepsPerFrame;
     }
     return input;
 }
