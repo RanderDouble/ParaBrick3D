@@ -3,7 +3,7 @@
 > **课程**：2026 学年《计算机图形学》课程大项目（选题三：二、三维图形游戏或仿真）  
 > **团队规模**：2 人（先由 1 人跑通最小 MVP 骨架，再双人并行扩展）  
 > **指定硬件**：TrimUI Brick Pro（Allwinner A133P ARM64 + PowerVR GE8300 + 1024×768 4:3 IPS + 1GB RAM + 双霍尔摇杆）  
-> **当前状态**：顶层与中层架构已达成共识（仅剩 2 项外部实操待办，详见第 8 节）
+> **当前状态**：顶层架构、`rea` 逆向规格分析与 TrimUI Brick Pro 实机 ADB 体检均已完成，进入工程落地与真机验证阶段
 
 ---
 
@@ -115,7 +115,10 @@
 
 ---
 
-## 8. 当前仅剩的 2 项外部实操待办
+## 8. 外部实操核验状态（已全部打通）
 
-* [ ] **使用 `morluto/rea` 定向分析原版 *Patrick's Parabox***：提取核心递归规则边界、缓动曲线与前 6~8 关布局，随后最终拍板 M2 玩法规则细则。
-* [ ] **确认 TrimUI Brick Pro 实机状态**：开机确认当前系统（原厂 TrimUI OS 还是 CrossMix-OS）以及 Wi-Fi SSH / USB ADB 连接方式，以便配置一键交叉编译与自动推送调试脚本。
+* [x] **使用 `morluto/rea` 定向分析原版 *Patrick's Parabox***：已完成，详见 [parabox-research/README.md](file:///home/rander/Project/Lab/CG/Final/parabox-research/README.md)，递归规则边界已正式收编为 [0007-recursive-rules-teaching-subset.md](file:///home/rander/Project/Lab/CG/Final/docs/adr/0007-recursive-rules-teaching-subset.md)，参考求解器 `PushSolver.hpp` 已通过严格告警与 UBSan 回归测试。
+* [x] **确认 TrimUI Brick Pro 实机状态**：已通过 **USB ADB（root 权限）** 直连验证：
+  * 系统与架构：`TinaLinux 4.9.191` / 4 核 `aarch64`，屏幕 `1024×768p @ 60Hz`，可用内存 ~749 MB。
+  * 运行库基线：`glibc 2.33` + `libstdc++.so.6.0.28`（GCC 10）；自带 `/usr/lib/libEGL.so.1`、`/usr/lib/libGLESv2.so.2` 与 `/usr/trimui/lib/libSDL2-2.0.so.0`（SDL2 2.30.8 + `gamecontrollerdb.txt`）。
+  * 部署方式：日常 PC 端 `1024×768` 掌机仿真开发，里程碑节点直接交叉编译后 `adb push` 至掌机启动并抓取日志。
