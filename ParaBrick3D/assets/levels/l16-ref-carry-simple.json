@@ -1,0 +1,79 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l16-ref-carry-simple",
+  "title": "递归搬运",
+  "concept": "ref_carry",
+  "intent": "把蓝箱装进绿箱，沿左侧窄道运到下方再推出。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "####.####",
+          "#.B....##",
+          "#....@.##",
+          "#......##",
+          "#...B..##",
+          "#.#######",
+          "#...g####",
+          "#...p####",
+          "#########"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "vault",
+        "rows": [
+          "#####",
+          "#....",
+          "#....",
+          "#....",
+          "#####"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.4,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 4,
+          "y": 4
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": false
+      },
+      {
+        "id": "box-1",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 1
+        },
+        "interior_room": "vault",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

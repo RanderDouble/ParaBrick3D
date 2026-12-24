@@ -1,0 +1,99 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l10-pack",
+  "title": "双箱套叠",
+  "concept": "pack",
+  "intent": "将蓝箱装进绿箱，借蓝箱的开口进入绿箱左侧的隔间。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#...@...#",
+          "#.......#",
+          "#..B.B..#",
+          "#.......#",
+          "#...#...#",
+          "#.......#",
+          "#.......#",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#######",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "station",
+        "rows": [
+          "#.#...#",
+          "#p#...#",
+          "###...#",
+          "###...#",
+          "#######",
+          "#######",
+          "#######"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.4,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 5,
+          "y": 3
+        },
+        "interior_room": "station",
+        "movable": true,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 3
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

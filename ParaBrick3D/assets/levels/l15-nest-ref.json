@@ -1,0 +1,77 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l15-nest-ref",
+  "title": "环中套箱",
+  "concept": "nest_ref",
+  "intent": "把指向环室的蓝箱推入绿箱，再从另一侧绕回内库。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#######",
+          "#....p#",
+          "#.B...#",
+          "#...#..",
+          "#.B.@.#",
+          "#.....#",
+          "#######"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "vault",
+        "rows": [
+          "##.##",
+          "##.##",
+          "#g..#",
+          "#...#",
+          "#####"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.4,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 4
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": false
+      },
+      {
+        "id": "box-1",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 2
+        },
+        "interior_room": "vault",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

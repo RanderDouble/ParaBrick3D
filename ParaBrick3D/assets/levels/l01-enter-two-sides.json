@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l01-enter-two-sides",
+  "title": "双侧入箱",
+  "concept": "two_sides",
+  "intent": "从下方把货箱推入蓝箱，再从左侧进入，把货箱推到目标格。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#######",
+          "#....B#",
+          "#.@...#",
+          "#.....#",
+          "#.p.o.#",
+          "#.....#",
+          "#######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#####",
+          "#...#",
+          "..#.#",
+          "#g..#",
+          "##.##"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 5,
+          "y": 1
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

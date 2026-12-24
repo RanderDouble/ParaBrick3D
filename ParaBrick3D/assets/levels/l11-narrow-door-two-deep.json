@@ -1,0 +1,81 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l11-narrow-door-two-deep",
+  "title": "双层窄门",
+  "concept": "cycle",
+  "intent": "蓝箱和绿箱互相嵌套，移动两侧的出口，让货箱穿过窄门。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#####g.##",
+          "######.##",
+          "#####..##",
+          "#####..##",
+          "######B##",
+          "##p....##",
+          "##..@..##",
+          "##.....##",
+          "####.####"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#######",
+          "#.B...#",
+          "#.....#",
+          "..#...#",
+          "#...o.#",
+          "#.....#",
+          "#######"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.4,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "hall",
+        "at": {
+          "x": 2,
+          "y": 1
+        },
+        "interior_room": "yard",
+        "movable": true,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 6,
+          "y": 4
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

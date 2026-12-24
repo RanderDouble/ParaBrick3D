@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l04-elbow-finish-idiom",
+  "title": "拐角收尾",
+  "concept": "elbow_finish",
+  "intent": "将蓝箱推上目标格，再沿箱内的弯道回到右上方。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#########",
+          "#########",
+          "#....#p@#",
+          "#....#..#",
+          "#.B.g...#",
+          "#...#####",
+          "#########",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0.6,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#.#",
+          "#..",
+          "###"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 2,
+          "y": 5
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

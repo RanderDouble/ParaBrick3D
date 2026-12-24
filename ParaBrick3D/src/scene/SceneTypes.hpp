@@ -3,6 +3,7 @@
 #include "math/Math.hpp"
 
 #include <string>
+#include <vector>
 
 namespace parabrick {
 
@@ -10,16 +11,25 @@ struct Transform {
     Vec3 position{};
     Vec3 scale{1, 1, 1};
     float yaw{};
+    float pitch{};
+    float roll{};
 
     Mat4 matrix() const {
-        return Mat4::translate(position) * Mat4::rotate({0, 1, 0}, yaw) * Mat4::scale(scale);
+        auto model = Mat4::translate(position);
+        if (yaw) model = model * Mat4::rotate({0, 1, 0}, yaw);
+        if (pitch) model = model * Mat4::rotate({1, 0, 0}, pitch);
+        if (roll) model = model * Mat4::rotate({0, 0, 1}, roll);
+        return model * Mat4::scale(scale);
     }
 };
+
+enum class TextureKind { None, Stone, Tile, WoodCrate, BrushedMetal };
 
 struct Material {
     Vec3 color{1, 1, 1};
     float shininess{32.0F};
     float emission{};
+    TextureKind texture{TextureKind::None};
 };
 
 struct Light {
@@ -28,20 +38,27 @@ struct Light {
     float intensity{1.0F};
 };
 
-enum class MeshKind { Cube, Floor };
+enum class MeshKind { Floor, Cube, Sphere, Cylinder, Cone, Prism, Frustum, Door, Window, Wall };
+inline constexpr float doorHeight = 1.32F;
 
 struct Entity {
     Transform transform;
     Material material;
     MeshKind mesh{MeshKind::Cube};
+    bool exhibit{};
 };
 
 struct Room {
     int width;
     int height;
     std::string name;
+    std::string displayName;
+    Vec3 hsv;
     Light directional;
     Light point;
+    std::vector<Entity> decorations{};
+
+    static constexpr float wallHeight(int = 0) { return 3.0F; }
 };
 
 }

@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l06-exit-all-sides",
+  "title": "四面通行",
+  "concept": "open_sides",
+  "intent": "从蓝箱的不同出口绕到箱子背后，把它推到上方的目标格。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "######",
+          "###g##",
+          "#p..##",
+          "##.B.#",
+          "##@###",
+          "######"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "...",
+          "...",
+          "..."
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 3
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l18-flip-ref-maze",
+  "title": "镜像迷宫",
+  "concept": "flip_maze",
+  "intent": "在镜像前后交替穿过两侧的出口，把蓝箱推到下方。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#########",
+          "#...#..##",
+          "#.#.@...#",
+          "#.#.#.B##",
+          "..#.##...",
+          "###.g####",
+          "##...####",
+          "###.p####",
+          "#########"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 6,
+          "y": 3
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": true
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

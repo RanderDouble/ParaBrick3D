@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l14-ref-turn-around",
+  "title": "循环掉头",
+  "concept": "ref_turn_around",
+  "intent": "移动蓝箱改变出口位置，借上方的通道绕到箱子另一侧。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "####.####",
+          "#....####",
+          "#.####.##",
+          "#.......#",
+          "#.......#",
+          "###.#####",
+          "#p.B#..##",
+          "#g..@..##",
+          "#########"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 3,
+          "y": 6
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

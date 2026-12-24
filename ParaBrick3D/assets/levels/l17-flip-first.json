@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l17-flip-first",
+  "title": "镜中回廊",
+  "concept": "self_reference",
+  "intent": "从侧面穿过镜像出口，绕到递归箱另一侧，把它推到目标格。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#########",
+          "#...p...#",
+          "#.....@.#",
+          "#.......#",
+          "...B###..",
+          "###.#g###",
+          "##.....##",
+          "#####..##",
+          "#########"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 3,
+          "y": 4
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": true
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

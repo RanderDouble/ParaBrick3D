@@ -1,0 +1,100 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l19-flip-elbows",
+  "title": "镜中双弯",
+  "concept": "flip_elbows",
+  "intent": "利用镜面调转弯道箱的开口，让两个箱子在右下角接成通道。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "##.....",
+          "#B.....",
+          "....@..",
+          "..B.#.#",
+          "....#gg",
+          "..B.##p",
+          "....###"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "upturn",
+        "rows": [
+          "#.#",
+          "#..",
+          "###"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.1,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "downturn",
+        "rows": [
+          "###",
+          "#..",
+          "#.#"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.1,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 1,
+          "y": 1
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": true
+      },
+      {
+        "id": "box-1",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 5
+        },
+        "interior_room": "upturn",
+        "movable": true,
+        "flip_h": false
+      },
+      {
+        "id": "box-2",
+        "room": "loop",
+        "at": {
+          "x": 2,
+          "y": 3
+        },
+        "interior_room": "downturn",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

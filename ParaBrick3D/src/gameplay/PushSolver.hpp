@@ -68,11 +68,15 @@ public:
 
     const Spot& spot(int entity) const { return entities_.at(entity).spot; }
     const Room& room(int index) const { return rooms_.at(index); }
+    const std::vector<Room>& rooms() const { return rooms_; }
     const std::vector<Entity>& entities() const { return entities_; }
+    std::size_t stepCount() const { return history_.size(); }
 
     bool isWin() const {
         const std::map<int, Spot> noEdits;
+        bool hasGoal = false;
         for (int index = 0; index < static_cast<int>(rooms_.size()); ++index) {
+            hasGoal |= !room(index).boxGoals.empty() || !room(index).playerGoals.empty();
             for (const Vec cell : room(index).boxGoals) {
                 if (occupant({index, cell}, noEdits) <= playerId) return false;
             }
@@ -80,7 +84,7 @@ public:
                 if (occupant({index, cell}, noEdits) != playerId) return false;
             }
         }
-        return true;
+        return hasGoal;
     }
 
     std::optional<Turn> move(int entity, Vec dir) {

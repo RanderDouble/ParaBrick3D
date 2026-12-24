@@ -36,6 +36,17 @@ struct Mat4 {
         return {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
     }
 
+    static Mat4 ortho(float left, float right, float bottom, float top, float nearPlane, float farPlane) {
+        Mat4 result = identity();
+        result(0, 0) = 2 / (right - left);
+        result(1, 1) = 2 / (top - bottom);
+        result(2, 2) = -2 / (farPlane - nearPlane);
+        result(0, 3) = -(right + left) / (right - left);
+        result(1, 3) = -(top + bottom) / (top - bottom);
+        result(2, 3) = -(farPlane + nearPlane) / (farPlane - nearPlane);
+        return result;
+    }
+
     static Mat4 perspective(float fov, float aspect, float nearPlane, float farPlane) {
         const float focalLength = 1.0F / std::tan(fov * 0.5F);
         Mat4 result;

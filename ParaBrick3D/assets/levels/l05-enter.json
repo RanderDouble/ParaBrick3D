@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l05-enter",
+  "title": "箱内换向",
+  "concept": "delivery",
+  "intent": "在蓝箱内转向，把货箱向上推出，再将蓝箱送到下方目标。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "######g##",
+          "######.##",
+          "#..B...##",
+          "#.o###.##",
+          "##.###.##",
+          "#..#p.g##",
+          "#@.######",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "##.##",
+          "##.##",
+          "...##",
+          "#..##",
+          "#####"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 3,
+          "y": 3
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

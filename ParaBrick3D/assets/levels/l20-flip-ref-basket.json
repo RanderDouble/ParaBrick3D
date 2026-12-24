@@ -1,0 +1,79 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l20-flip-ref-basket",
+  "title": "镜中套箱",
+  "concept": "flip_basket",
+  "intent": "利用镜像出口翻转绿箱，运送蓝箱穿过中央通道，再进绿箱。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#########",
+          "##...####",
+          "#....####",
+          "#....####",
+          "#.g#...##",
+          "#g##.B.##",
+          "####....#",
+          "####.B.@#",
+          "####....#"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      },
+      {
+        "id": "vault",
+        "rows": [
+          "#####",
+          "#####",
+          "#....",
+          "#p.##",
+          "#####"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.4,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 5,
+          "y": 7
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": true
+      },
+      {
+        "id": "box-1",
+        "room": "loop",
+        "at": {
+          "x": 5,
+          "y": 5
+        },
+        "interior_room": "vault",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l13-cannon",
+  "title": "隔墙送箱",
+  "concept": "cannon",
+  "intent": "把蓝箱移到隔墙下方，再将货箱从左侧推出房间。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#######",
+          "#p.@..#",
+          "#.....#",
+          "...o.B#",
+          "#####.#",
+          "#g....#",
+          "#######"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 5,
+          "y": 3
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

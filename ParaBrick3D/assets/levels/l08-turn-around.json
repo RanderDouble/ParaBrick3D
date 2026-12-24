@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l08-turn-around",
+  "title": "箱中掉头",
+  "concept": "turn_around",
+  "intent": "让两个箱子先后穿过窄道，再进蓝箱绕到货箱背后。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#.....###",
+          "#.B.o.###",
+          "#.....###",
+          "###.#####",
+          "###...p##",
+          "#...@.g##",
+          "###....##",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#####",
+          "#...#",
+          "#....",
+          "#...#",
+          "#####"
+        ],
+        "exit_box": "box-1",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-1",
+        "room": "yard",
+        "at": {
+          "x": 2,
+          "y": 2
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

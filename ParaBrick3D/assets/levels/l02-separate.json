@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l02-separate",
+  "title": "分离重排",
+  "concept": "separate",
+  "intent": "并排推动两个箱子，再穿过蓝箱，把货箱推回另一处目标。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#########",
+          "#########",
+          "#.g.gBo.#",
+          "#.......#",
+          "#...@...#",
+          "#p......#",
+          "#########",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0.6,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "###",
+          "#..",
+          "#.#"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 5,
+          "y": 3
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

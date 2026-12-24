@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l07-carry",
+  "title": "携箱穿行",
+  "concept": "carry",
+  "intent": "将货箱从右侧装入蓝箱，推过窄道，再进箱卸货。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "##.....##",
+          "##..B.@##",
+          "##..o..##",
+          "##.....##",
+          "##.######",
+          "##...p###",
+          "##...g###",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0.6,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#####",
+          "#...#",
+          "#....",
+          "#...#",
+          "#####"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 4,
+          "y": 2
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

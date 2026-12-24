@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l12-ref",
+  "title": "初识自引",
+  "concept": "self_reference",
+  "intent": "蓝箱里是同一间房。从下方出门，绕到蓝箱背后再推。",
+  "grid": {
+    "root_room": "loop",
+    "rooms": [
+      {
+        "id": "loop",
+        "rows": [
+          "#########",
+          "#####..g#",
+          "#..p##.##",
+          "#.@.##.##",
+          "....##.##",
+          "#...B..##",
+          "#...##.##",
+          "#....####",
+          "####.####"
+        ],
+        "exit_box": "box-0",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-0",
+        "room": "loop",
+        "at": {
+          "x": 4,
+          "y": 5
+        },
+        "interior_room": "loop",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l03-round-corners",
+  "title": "移动转角",
+  "concept": "corner",
+  "intent": "让蓝箱成为转弯的通道，从不同方向出箱，绕到箱子背后。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "###########",
+          "###########",
+          "##...##.###",
+          "##...##..##",
+          "##B..#g..##",
+          "#...@##.###",
+          "####.##..p#",
+          "###.....#.#",
+          "#######...#",
+          "###########",
+          "###########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0.6,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "#.#",
+          "...",
+          "###"
+        ],
+        "exit_box": "box-2",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-2",
+        "room": "yard",
+        "at": {
+          "x": 2,
+          "y": 4
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "status": "verified",
+  "id": "l09-load-elbow",
+  "title": "弯道装箱",
+  "concept": "load_elbow",
+  "intent": "从上方装入货箱，移好蓝箱后从侧面进入，向上卸货。",
+  "grid": {
+    "root_room": "yard",
+    "rooms": [
+      {
+        "id": "yard",
+        "rows": [
+          "#########",
+          "#..p..#g#",
+          "#.......#",
+          "#.....###",
+          "#.B.o...#",
+          "#.......#",
+          "#.@.....#",
+          "#...##..#",
+          "#########"
+        ],
+        "exit_box": null,
+        "hsv": [
+          0,
+          0,
+          0.8
+        ]
+      },
+      {
+        "id": "hall",
+        "rows": [
+          "##.##",
+          "##.##",
+          "...##",
+          "#####",
+          "#####"
+        ],
+        "exit_box": "box-3",
+        "hsv": [
+          0.6,
+          0.8,
+          1
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "box-3",
+        "room": "yard",
+        "at": {
+          "x": 2,
+          "y": 4
+        },
+        "interior_room": "hall",
+        "movable": true,
+        "flip_h": false
+      }
+    ],
+    "rules": "push-enter-v1"
+  },
+  "decoration": {
+    "objects": [],
+    "materials": [],
+    "lights": []
+  }
+}
