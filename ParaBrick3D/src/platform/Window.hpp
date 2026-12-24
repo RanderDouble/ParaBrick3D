@@ -15,7 +15,7 @@ class Window {
 public:
     static constexpr int width = 1024;
     static constexpr int height = 768;
-    static constexpr const char* title = "ParaBrick 3D - TrimUI Brick Pro Simulator";
+    static constexpr const char* title = "ParaBrick 3D";
 
     Window();
     ~Window();
@@ -24,6 +24,7 @@ public:
     Window& operator=(const Window&) = delete;
 
     Input pollInput();
+    bool usingGamepad() const { return usingGamepad_; }
     void drawableSize(int& width, int& height) const;
     void setTitle(const char* text) const;
     void present() const;
@@ -39,6 +40,7 @@ private:
 
     SDL_Window* window_{};
     void* context_{};
+    bool usingGamepad_{};
     std::unordered_map<SDL_JoystickID, Controller> controllers_;
 };
 

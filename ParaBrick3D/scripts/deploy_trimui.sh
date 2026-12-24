@@ -11,13 +11,18 @@ else
     APP_DIR="/mnt/UDISK/Apps/ParaBrick3D"
 fi
 
-if [[ ! -f "$BIN_PATH" ]]; then
-    echo "[deploy_trimui] Binary not found, building first..."
-    "$SCRIPT_DIR/build_trimui.sh"
-fi
+for source in "$SCRIPT_DIR/build_trimui.sh" "$PROJECT_DIR"/src/*/*.{cpp,hpp}; do
+    if [[ ! -f "$BIN_PATH" || "$source" -nt "$BIN_PATH" ]]; then
+        echo "[deploy_trimui] Binary missing or outdated, building first..."
+        "$SCRIPT_DIR/build_trimui.sh"
+        break
+    fi
+done
 
 echo "[deploy_trimui] Pushing binary and launcher to $APP_DIR..."
-adb shell "mkdir -p $APP_DIR"
+adb shell "mkdir -p $APP_DIR/assets/levels $APP_DIR/assets/fonts"
+adb push "$PROJECT_DIR"/assets/levels/*.json "$APP_DIR/assets/levels/"
+adb push "$PROJECT_DIR/assets/fonts/hud_font.bin" "$APP_DIR/assets/fonts/"
 adb push "$BIN_PATH" "$APP_DIR/parabrick3d"
 adb shell "chmod +x $APP_DIR/parabrick3d"
 
@@ -40,11 +45,11 @@ adb shell "cat << 'EOF' > $APP_DIR/config.json
   \"icon\": \"\",
   \"icontop\": \"\",
   \"launch\": \"launch.sh\",
-  \"description\": \"ParaBrick 3D - Recursive 3D Sokoban Engine\",
+  \"description\": \"ParaBrick 3D - 3D 递归推箱引擎\",
   \"description.ch.lang\": \"ParaBrick 3D - 3D 递归推箱引擎\"
 }
 EOF"
 
 echo "[deploy_trimui] Running headless smoke test on TrimUI..."
-adb shell "LD_LIBRARY_PATH=/usr/trimui/lib $APP_DIR/parabrick3d --headless-smoke"
+adb shell "cd $APP_DIR && LD_LIBRARY_PATH=/usr/trimui/lib ./parabrick3d --headless-smoke"
 echo "[deploy_trimui] Deployed to $APP_DIR!"

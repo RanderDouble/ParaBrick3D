@@ -12,31 +12,46 @@
 namespace parabrick {
 namespace {
 
+constexpr int axisDeadzone = 8000;
+
 void checkSdl(int result, const char* operation) {
     if (result != 0) throw std::runtime_error(std::string(operation) + ": " + SDL_GetError());
 }
 
 std::optional<Action> keyAction(SDL_Keycode key) {
     switch (key) {
-        case SDLK_w: case SDLK_UP: return Action::Up;
-        case SDLK_s: case SDLK_DOWN: return Action::Down;
-        case SDLK_a: case SDLK_LEFT: return Action::Left;
-        case SDLK_d: case SDLK_RIGHT: return Action::Right;
-        case SDLK_j: case SDLK_RETURN: case SDLK_SPACE: return Action::Confirm;
-        case SDLK_k: case SDLK_z: case SDLK_BACKSPACE: return Action::Undo;
-        case SDLK_u: case SDLK_r: return Action::Reset;
-        case SDLK_i: case SDLK_f: return Action::Fit;
+        case SDLK_w: return Action::Up;
+        case SDLK_s: return Action::Down;
+        case SDLK_a: return Action::Left;
+        case SDLK_d: return Action::Right;
+        case SDLK_SPACE: return Action::Confirm;
+        case SDLK_z: return Action::Undo;
+        case SDLK_r: return Action::Reset;
+        case SDLK_f: return Action::Fit;
         case SDLK_q: return Action::OrbitLeft;
         case SDLK_e: return Action::OrbitRight;
+        case SDLK_LEFTBRACKET: return Action::PreviousLevel;
+        case SDLK_RIGHTBRACKET: return Action::NextLevel;
         case SDLK_TAB: return Action::ToggleMode;
         case SDLK_ESCAPE: return Action::ResetCamera;
+        case SDLK_1: return Action::LevelTool;
+        case SDLK_2: return Action::ModelTool;
+        case SDLK_3: return Action::TransformTool;
+        case SDLK_4: return Action::MaterialTool;
+        case SDLK_5: return Action::LightTool;
+        case SDLK_t: return Action::NextItem;
+        case SDLK_PERIOD: return Action::NextObject;
+        case SDLK_n: return Action::Lower;
+        case SDLK_m: return Action::Raise;
+        case SDLK_v: return Action::Showcase;
         default: return std::nullopt;
     }
 }
 
 bool repeatable(Action action) {
     return action == Action::Up || action == Action::Down || action == Action::Left
-        || action == Action::Right || action == Action::OrbitLeft || action == Action::OrbitRight;
+        || action == Action::Right || action == Action::OrbitLeft || action == Action::OrbitRight
+        || action == Action::Lower || action == Action::Raise;
 }
 
 std::optional<Action> controllerAction(Uint8 button) {
@@ -45,28 +60,28 @@ std::optional<Action> controllerAction(Uint8 button) {
         case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return Action::Down;
         case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return Action::Left;
         case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return Action::Right;
-        case SDL_CONTROLLER_BUTTON_A: return Action::Confirm;
-        case SDL_CONTROLLER_BUTTON_B: return Action::Undo;
-        case SDL_CONTROLLER_BUTTON_X: return Action::Reset;
+        case SDL_CONTROLLER_BUTTON_A: return Action::ButtonA;
+        case SDL_CONTROLLER_BUTTON_B: return Action::ButtonB;
+        case SDL_CONTROLLER_BUTTON_X: return Action::ButtonX;
         case SDL_CONTROLLER_BUTTON_Y: return Action::Fit;
-        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return Action::OrbitLeft;
-        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::OrbitRight;
+        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return Action::LeftShoulder;
+        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::RightShoulder;
+        case SDL_CONTROLLER_BUTTON_LEFTSTICK: return Action::PreviousLevel;
+        case SDL_CONTROLLER_BUTTON_RIGHTSTICK: return Action::NextLevel;
         case SDL_CONTROLLER_BUTTON_BACK: return Action::ToggleMode;
-        case SDL_CONTROLLER_BUTTON_START: return Action::ResetCamera;
         default: return std::nullopt;
     }
 }
 
 std::optional<Action> leftStickAction(SDL_GameController* controller, bool& engaged) {
     constexpr int pressThreshold = 16000;
-    constexpr int releaseThreshold = 8000;
     const int horizontal = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTX);
     const int vertical = SDL_GameControllerGetAxis(controller, SDL_CONTROLLER_AXIS_LEFTY);
     const int horizontalMagnitude = std::abs(horizontal);
     const int verticalMagnitude = std::abs(vertical);
 
     if (engaged) {
-        if (horizontalMagnitude <= releaseThreshold && verticalMagnitude <= releaseThreshold) {
+        if (horizontalMagnitude <= axisDeadzone && verticalMagnitude <= axisDeadzone) {
             engaged = false;
         }
         return std::nullopt;
@@ -83,12 +98,11 @@ std::optional<Action> leftStickAction(SDL_GameController* controller, bool& enga
 }
 
 float controllerAxis(SDL_GameController* controller, SDL_GameControllerAxis axis) {
-    constexpr int deadzone = 8000;
     const int value = SDL_GameControllerGetAxis(controller, axis);
     const int magnitude = std::abs(value);
-    if (magnitude <= deadzone) return 0.0F;
+    if (magnitude <= axisDeadzone) return 0.0F;
     const int limit = value < 0 ? -SDL_JOYSTICK_AXIS_MIN : SDL_JOYSTICK_AXIS_MAX;
-    const float normalized = static_cast<float>(magnitude - deadzone) / (limit - deadzone);
+    const float normalized = static_cast<float>(magnitude - axisDeadzone) / (limit - axisDeadzone);
     return value < 0 ? -normalized : normalized;
 }
 
@@ -148,13 +162,18 @@ Input Window::pollInput() {
                 input.quit = true;
                 break;
             case SDL_KEYDOWN: {
+                usingGamepad_ = false;
                 const auto action = keyAction(event.key.keysym.sym);
                 if (action && (!event.key.repeat || repeatable(*action))) {
                     input.actions.push_back(*action);
                 }
                 break;
             }
+            case SDL_MOUSEBUTTONDOWN:
+                usingGamepad_ = false;
+                break;
             case SDL_MOUSEMOTION:
+                if (event.motion.xrel || event.motion.yrel) usingGamepad_ = false;
                 if (event.motion.state & SDL_BUTTON_LMASK) {
                     input.orbitX += static_cast<float>(event.motion.xrel);
                     input.orbitY += static_cast<float>(event.motion.yrel);
@@ -165,6 +184,7 @@ Input Window::pollInput() {
                 }
                 break;
             case SDL_MOUSEWHEEL:
+                usingGamepad_ = false;
                 input.zoom += static_cast<float>(event.wheel.y)
                             * (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1.0F : 1.0F);
                 break;
@@ -173,10 +193,17 @@ Input Window::pollInput() {
                 break;
             case SDL_CONTROLLERDEVICEREMOVED:
                 controllers_.erase(event.cdevice.which);
+                if (controllers_.empty()) usingGamepad_ = false;
+                break;
+            case SDL_CONTROLLERAXISMOTION:
+                if (controllers_.count(event.caxis.which) && std::abs(event.caxis.value) > axisDeadzone) {
+                    usingGamepad_ = true;
+                }
                 break;
             case SDL_CONTROLLERBUTTONDOWN: {
                 const auto controller = controllers_.find(event.cbutton.which);
                 if (controller == controllers_.end()) break;
+                usingGamepad_ = true;
                 const Uint8 button = event.cbutton.button;
                 SDL_GameController* handle = controller->second.handle.get();
                 if ((button == SDL_CONTROLLER_BUTTON_BACK || button == SDL_CONTROLLER_BUTTON_START)
@@ -185,11 +212,18 @@ Input Window::pollInput() {
                     input.quit = true;
                     break;
                 }
+                // 等 Start 松开再执行单键动作，先按住它再按 Select 退出时保护自建地图。
+                if (button == SDL_CONTROLLER_BUTTON_START) break;
                 if (const auto action = controllerAction(button)) {
                     input.actions.push_back(*action);
                 }
                 break;
             }
+            case SDL_CONTROLLERBUTTONUP:
+                if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START && controllers_.count(event.cbutton.which)) {
+                    input.actions.push_back(Action::Start);
+                }
+                break;
             default:
                 break;
         }

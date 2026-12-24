@@ -6,7 +6,10 @@ namespace parabrick {
 
 enum class Action {
     Up, Down, Left, Right,
-    Confirm, Undo, Reset, Fit, OrbitLeft, OrbitRight, ToggleMode, ResetCamera
+    Confirm, Undo, Reset, Fit, OrbitLeft, OrbitRight, ToggleMode, ResetCamera,
+    PreviousLevel, NextLevel, LeftShoulder, RightShoulder, ButtonA, ButtonB, ButtonX, Start,
+    LevelTool, ModelTool, TransformTool, MaterialTool, LightTool,
+    NextItem, NextObject, Lower, Raise, Showcase
 };
 
 struct Input {
