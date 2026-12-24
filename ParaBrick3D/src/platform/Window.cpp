@@ -7,6 +7,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace parabrick {
@@ -54,16 +55,18 @@ bool repeatable(Action action) {
         || action == Action::Lower || action == Action::Raise;
 }
 
-std::optional<Action> controllerAction(Uint8 button) {
+std::optional<Action> controllerAction(Uint8 button, bool swapFaceButtons) {
     switch (button) {
         case SDL_CONTROLLER_BUTTON_DPAD_UP: return Action::Up;
         case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return Action::Down;
         case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return Action::Left;
         case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return Action::Right;
-        case SDL_CONTROLLER_BUTTON_A: return Action::ButtonA;
-        case SDL_CONTROLLER_BUTTON_B: return Action::ButtonB;
-        case SDL_CONTROLLER_BUTTON_X: return Action::ButtonX;
-        case SDL_CONTROLLER_BUTTON_Y: return Action::Fit;
+        // TrimUI 掌机丝印为任天堂布局（右 A/下 B/上 X/左 Y），而其驱动与 gamecontrollerdb
+        // 按 Xbox 方位映射为 b0=a/b1=b/b2=x/b3=y，故在 TrimUI 上将 A<->B、X<->Y 还原为丝印字母。
+        case SDL_CONTROLLER_BUTTON_A: return swapFaceButtons ? Action::ButtonB : Action::ButtonA;
+        case SDL_CONTROLLER_BUTTON_B: return swapFaceButtons ? Action::ButtonA : Action::ButtonB;
+        case SDL_CONTROLLER_BUTTON_X: return swapFaceButtons ? Action::Fit : Action::ButtonX;
+        case SDL_CONTROLLER_BUTTON_Y: return swapFaceButtons ? Action::ButtonX : Action::Fit;
         case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return Action::LeftShoulder;
         case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return Action::RightShoulder;
         case SDL_CONTROLLER_BUTTON_LEFTSTICK: return Action::PreviousLevel;
@@ -112,8 +115,10 @@ Window::Window() {
     SDL_SetMainReady();
     checkSdl(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER), "SDL_Init");
     constexpr const char* mappingPath = "/usr/trimui/gamecontrollerdb.txt";
+    onTrimui_ = std::filesystem::exists(mappingPath);
+    usingGamepad_ = onTrimui_;
     const int mappings = SDL_GameControllerAddMappingsFromFile(mappingPath);
-    if (mappings < 0 && std::filesystem::exists(mappingPath)) {
+    if (mappings < 0 && onTrimui_) {
         checkSdl(mappings, "SDL_GameControllerAddMappingsFromFile");
     }
     checkSdl(SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES), "GLES profile");
@@ -206,15 +211,16 @@ Input Window::pollInput() {
                 usingGamepad_ = true;
                 const Uint8 button = event.cbutton.button;
                 SDL_GameController* handle = controller->second.handle.get();
-                if ((button == SDL_CONTROLLER_BUTTON_BACK || button == SDL_CONTROLLER_BUTTON_START)
-                    && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_BACK)
-                    && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_START)) {
+                if (button == SDL_CONTROLLER_BUTTON_GUIDE
+                    || ((button == SDL_CONTROLLER_BUTTON_BACK || button == SDL_CONTROLLER_BUTTON_START)
+                        && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_BACK)
+                        && SDL_GameControllerGetButton(handle, SDL_CONTROLLER_BUTTON_START))) {
                     input.quit = true;
                     break;
                 }
                 // 等 Start 松开再执行单键动作，先按住它再按 Select 退出时保护自建地图。
                 if (button == SDL_CONTROLLER_BUTTON_START) break;
-                if (const auto action = controllerAction(button)) {
+                if (const auto action = controllerAction(button, onTrimui_)) {
                     input.actions.push_back(*action);
                 }
                 break;

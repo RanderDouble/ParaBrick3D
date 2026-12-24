@@ -40,6 +40,7 @@ private:
 
     SDL_Window* window_{};
     void* context_{};
+    bool onTrimui_{};
     bool usingGamepad_{};
     std::unordered_map<SDL_JoystickID, Controller> controllers_;
 };
