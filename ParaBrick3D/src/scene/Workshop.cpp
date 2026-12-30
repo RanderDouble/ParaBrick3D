@@ -116,10 +116,11 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
         case Action::TransformTool: tool = Tool::Transform; return EditResult::None;
         case Action::MaterialTool: tool = Tool::Material; return EditResult::None;
         case Action::LightTool: tool = Tool::Light; return EditResult::None;
+        case Action::FileTool: tool = Tool::File; return EditResult::None;
         case Action::LeftShoulder:
         case Action::RightShoulder: {
             const int step = action == Action::LeftShoulder ? -1 : 1;
-            tool = static_cast<Tool>(cycle(static_cast<std::size_t>(tool), step, 5));
+            tool = static_cast<Tool>(cycle(static_cast<std::size_t>(tool), step, static_cast<std::size_t>(Tool::File) + 1));
             return EditResult::None;
         }
         case Action::Start:
@@ -133,7 +134,7 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
             if (tool == Tool::Light) return EditResult::ResetCamera;
             [[fallthrough]];
         case Action::NextObject:
-            if (tool != Tool::Level && tool != Tool::Light && !objects.empty()) {
+            if (tool != Tool::Level && tool != Tool::Light && tool != Tool::File && !objects.empty()) {
                 selection = cycle(selection, 1, objects.size());
             }
             return EditResult::None;
@@ -157,6 +158,9 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
                 case Tool::Light:
                     lightMode = static_cast<LightMode>(cycle(static_cast<std::size_t>(lightMode), 1, 4));
                     break;
+                case Tool::File:
+                    fileAction = static_cast<FileAction>(cycle(static_cast<std::size_t>(fileAction), 1, fileActions.size()));
+                    break;
             }
             return EditResult::None;
         default: break;
@@ -164,6 +168,18 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
 
     const int horizontal = (action == Action::Right) - (action == Action::Left);
     const int vertical = (action == Action::Down) - (action == Action::Up);
+    if (tool == Tool::File) {
+        if (vertical) {
+            fileAction = static_cast<FileAction>(cycle(static_cast<std::size_t>(fileAction), vertical, fileActions.size()));
+        }
+        return action == Action::Confirm || action == Action::ButtonA ? EditResult::ExecuteFile : EditResult::None;
+    }
+    if (tool == Tool::Level && brush == Brush::Size) {
+        if (!level.resizeRoom(horizontal, vertical)) return EditResult::None;
+        cursor.x = std::clamp(cursor.x, 0, room.width - 1);
+        cursor.y = std::clamp(cursor.y, 0, room.height - 1);
+        return EditResult::GridChanged;
+    }
     const auto direction = roomDirection(screenToGridDirection({horizontal, vertical}, yaw), player.flip);
     if (tool == Tool::Level || tool == Tool::Model) {
         cursor.x = std::clamp(cursor.x + direction.x, 0, room.width - 1);

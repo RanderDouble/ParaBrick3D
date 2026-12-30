@@ -75,11 +75,13 @@ void Renderer::drawHud(const HudText& text, const Workshop& workshop, int width,
     };
 
     using Layout = PreviewLayout;
-    const auto count = workshop.previewCount();
+    const bool files = workshop.active && workshop.tool == Tool::File;
+    const auto count = files ? fileActions.size() : workshop.previewCount();
+    const auto selected = files ? static_cast<std::size_t>(workshop.fileAction) : workshop.previewIndex();
     if (count) {
         hud.rect(Layout::left, Layout::top, Layout::width, Layout::bottom(count) - Layout::top, panel);
         for (std::size_t row = 0; row < count; ++row) {
-            const bool active = row == workshop.previewIndex();
+            const bool active = row == selected;
             const auto y = Layout::centerY(row);
             hud.rect(Layout::left + 6, y - 27, Layout::width - 12, 54,
                      active ? mint : Color{0.25F, 0.35F, 0.46F, 0.52F});
@@ -88,11 +90,13 @@ void Renderer::drawHud(const HudText& text, const Workshop& workshop, int width,
                      54 - 2 * border, active ? Color{0.07F, 0.27F, 0.30F} : Color{0.10F, 0.16F, 0.24F});
         }
         flush();
-        drawPreviews(workshop, width, height);
+        if (!files) drawPreviews(workshop, width, height);
         hud.text(Layout::left + 16, Layout::top + 21, Layout::title(workshop.tool), Layout::fontSize, mint);
         for (std::size_t row = 0; row < count; ++row) {
-            hud.text(Layout::labelX, Layout::centerY(row), Layout::label(workshop.tool, row),
-                     Layout::fontSize, row == workshop.previewIndex() ? white : muted);
+            const auto label = Layout::label(workshop.tool, row);
+            const int x = files ? Layout::left + (Layout::width - font_.measure(label, Layout::fontSize)) / 2
+                                : Layout::labelX;
+            hud.text(x, Layout::centerY(row), label, Layout::fontSize, row == selected ? white : muted);
         }
     }
 
@@ -112,6 +116,16 @@ void Renderer::drawHud(const HudText& text, const Workshop& workshop, int width,
     hud.text(detailX, 74, text.detail, 20, muted);
 
     if (!text.banner.empty()) hud.centered(text.banner, 52, 56, 26, mint, panel);
+    if (!text.toast.empty()) {
+        std::string_view message = text.toast;
+        // 给左侧最长的建模栏留出空间，长文件名保留结尾。
+        while (font_.measure(message, 20) > 592) nextCodepoint(message);
+        const int half = font_.measure(message, 20) / 2 + 19;
+        const int y = text.shortcuts.empty() ? 669 : 652;
+        hud.rect(512 - half, y - 20, half * 2, 40, mint);
+        hud.rect(514 - half, y - 18, half * 2 - 4, 36, panel);
+        hud.text(531 - half, y, message, 20, white);
+    }
     if (text.shortcuts.empty()) {
         hud.centered(text.help, 721, 48, 22, panel, muted);
     } else {

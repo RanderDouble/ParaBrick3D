@@ -31,7 +31,7 @@ WORKSHOP = (
 def characters():
     chars = set(map(chr, range(0x20, 0x7F)))
     chars.update(WORKSHOP)
-    for source in ("src/renderer/HudText.hpp", "src/scene/Workshop.hpp"):
+    for source in ("src/renderer/HudText.hpp", "src/scene/Workshop.hpp", "src/app/main.cpp"):
         labels = (ROOT / source).read_text(encoding="utf-8")
         chars.update(c for c in labels if not c.isascii())
     for path in (ROOT / "assets/levels").glob("*.json"):

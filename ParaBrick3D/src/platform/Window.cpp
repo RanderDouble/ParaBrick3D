@@ -40,6 +40,9 @@ std::optional<Action> keyAction(SDL_Keycode key) {
         case SDLK_3: return Action::TransformTool;
         case SDLK_4: return Action::MaterialTool;
         case SDLK_5: return Action::LightTool;
+        case SDLK_6: return Action::FileTool;
+        case SDLK_p: return Action::Screenshot;
+        case SDLK_h: return Action::Replay;
         case SDLK_t: return Action::NextItem;
         case SDLK_PERIOD: return Action::NextObject;
         case SDLK_n: return Action::Lower;

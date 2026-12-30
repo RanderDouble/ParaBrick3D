@@ -50,9 +50,11 @@ endif()
 
 add_library(parabrick_levels
     src/gameplay/LevelLoader.cpp
+    src/scene/ObjIO.cpp
     src/scene/Particles.cpp
     src/scene/Workshop.cpp
     src/renderer/Primitives.cpp
+    src/renderer/Screenshot.cpp
     src/renderer/Textures.cpp
 )
 target_link_libraries(parabrick_levels PUBLIC nlohmann_json::nlohmann_json)
@@ -84,9 +86,12 @@ add_test(NAME primitives_and_workshop COMMAND test_primitives_and_workshop)
 add_executable(test_particles tests/test_particles.cpp)
 target_link_libraries(test_particles PRIVATE parabrick_levels)
 add_test(NAME particles_and_colors COMMAND test_particles)
+add_executable(test_io_and_replay tests/test_io_and_replay.cpp)
+target_link_libraries(test_io_and_replay PRIVATE parabrick_levels)
+add_test(NAME io_and_replay COMMAND test_io_and_replay)
 
 foreach(target IN ITEMS parabrick3d parabrick3d_tests parabrick_levels level_tests parabrick_font
-                        test_primitives_and_workshop test_particles)
+                        test_primitives_and_workshop test_particles test_io_and_replay)
     target_include_directories(${target} PRIVATE src)
     target_compile_options(${target} PRIVATE -Wall -Wextra)
 endforeach()

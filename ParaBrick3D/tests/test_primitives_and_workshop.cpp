@@ -144,6 +144,124 @@ void checkPainting() {
     assert(solver.isWin());
 }
 
+void checkResize() {
+    using parabox::Vec;
+    for (const bool child : {false, true}) {
+        auto level = makeBlankLevel();
+        auto& solver = level.solver;
+        if (child) assert(level.paint({7, 3}, Brush::Portal));
+        for (int i = 0; i < (child ? 3 : 1); ++i) assert(solver.move(0, {1, 0}));
+        const int id = solver.spot(0).room;
+        assert(id == (child ? 1 : 0));
+        const auto initial = solver.room(id);
+        const auto other = solver.room(1 - id);
+        Workshop workshop;
+        workshop.active = true;
+        workshop.enterRoom(level);
+        const auto edit = [&](Action action) { return workshop.edit(level, action, 1.570796327F); };
+        const auto next = child ? Action::ButtonX : Action::NextItem;
+        for (int i = 0; i < 7; ++i) edit(next);
+        assert(workshop.brush == Brush::Size && workshop.previewIndex() == 7);
+        assert(edit(child ? Action::Start : Action::Showcase) == EditResult::NewLevel);
+        workshop.cursor = {initial.width - 1, initial.height - 1};
+        assert(!level.paint(workshop.cursor, Brush::Size));
+        for (auto action : {Action::ButtonA, Action::ButtonB, Action::Confirm, Action::Undo}) {
+            assert(edit(action) == EditResult::None);
+        }
+        assert(solver.stepCount() && solver.room(id).walls == initial.walls);
+
+        const auto resize = [&](Action action, int width, int height) {
+            assert(edit(action) == EditResult::GridChanged);
+            const auto& grid = solver.room(id);
+            const auto& scene = level.rooms[id];
+            assert(grid.width == width && grid.height == height);
+            assert(scene.width == width && scene.height == height);
+            assert(close(scene.point.vector.x, width * 0.65F) && close(scene.point.vector.z, height * 0.55F));
+            assert(!solver.stepCount() && !solver.undo() && grid.contains(workshop.cursor));
+            assert(grid.contains(solver.spot(0).cell) && !grid.walls.count(solver.spot(0).cell));
+            for (const auto cell : grid.walls) assert(grid.contains(cell));
+        };
+        const auto checkWalls = [&] {
+            const auto& grid = solver.room(id);
+            for (int x = 0; x < grid.width; ++x) {
+                for (int y = 0; y < grid.height; ++y) {
+                    const bool border = !x || !y || x == grid.width - 1 || y == grid.height - 1;
+                    const bool entrance = child && (x == 2 || y == 2);
+                    assert(grid.walls.count({x, y}) == (border && !entrance));
+                }
+            }
+        };
+        for (int w = initial.width + 1; w <= 13; ++w) resize(Action::Right, w, initial.height);
+        checkWalls();
+        for (int h = initial.height + 1; h <= 11; ++h) resize(Action::Down, 13, h);
+        checkWalls();
+        assert(edit(Action::Right) == EditResult::None && edit(Action::Down) == EditResult::None);
+        for (int w = 12; w >= initial.width; --w) resize(Action::Left, w, 11);
+        for (int h = 10; h >= initial.height; --h) resize(Action::Up, initial.width, h);
+        assert(solver.room(id).walls == initial.walls);
+        if (child) {
+            assert(solver.move(0, {-1, 0}) && solver.spot(0).room == 0);
+            assert(solver.move(0, {1, 0}) && solver.spot(0).room == 1);
+        }
+        for (int w = initial.width - 1; w >= 3; --w) resize(Action::Left, w, initial.height);
+        for (int h = initial.height - 1; h >= 3; --h) resize(Action::Up, 3, h);
+        assert(edit(Action::Left) == EditResult::None && edit(Action::Up) == EditResult::None);
+        assert((workshop.cursor == Vec{2, 2}));
+        assert(solver.room(1 - id).walls == other.walls && solver.room(1).exitBox == (child ? 1 : -1));
+        edit(next);
+        assert(workshop.brush == Brush::Wall);
+    }
+
+    auto level = makeBlankLevel();
+    auto& solver = level.solver;
+    assert(level.paint({8, 1}, Brush::Crate) && level.paint({7, 3}, Brush::Portal));
+    for (int i = 0; i < 3; ++i) assert(solver.move(0, {1, 0}));
+    assert(solver.spot(0).room == 1);
+    assert(level.paint({1, 1}, Brush::PlayerGoal) && level.paint({1, 2}, Brush::BoxGoal));
+    assert(solver.move(0, {-1, 0}) && solver.spot(0).room == 0);
+    assert(level.paint({2, 5}, Brush::Portal) && solver.room(2).exitBox == 3);
+    assert(level.paint({6, 2}, Brush::Crate) && level.paint({6, 1}, Brush::BoxGoal));
+    assert(level.paint({6, 2}, Brush::PlayerGoal));
+    assert(level.paint({8, 0}, Brush::BoxGoal) && level.paint({3, 6}, Brush::PlayerGoal));
+    // 同时裁掉前两个箱子，保留新边上的玩家、木箱、目标和另一间子房的入口。
+    assert(level.resizeRoom(-2, -1));
+    assert(solver.entities().size() == 3 && solver.room(1).exitBox == -1);
+    assert(solver.room(1).boxGoals.empty() && solver.room(1).playerGoals.empty());
+    assert(solver.room(2).exitBox == 1 && solver.entities()[1].inside == 2);
+    assert(solver.room(0).boxGoals.size() == 1 && solver.room(0).playerGoals.size() == 1);
+    for (const Vec cell : {Vec{6, 3}, {6, 2}, {6, 1}, {2, 5}}) assert(!solver.room(0).walls.count(cell));
+    assert(!solver.isWin() && solver.move(0, {0, -1}) && solver.isWin());
+    assert(solver.undo() && !solver.isWin());
+
+    level = makeBlankLevel();
+    assert(level.paint({8, 6}, Brush::Player) && level.paint({7, 5}, Brush::Portal));
+    assert(level.resizeRoom(-1, -1));
+    assert((solver.spot(0).cell == Vec{7, 5}) && !solver.room(0).walls.count({7, 5}));
+    assert(solver.entities().size() == 1 && solver.room(1).exitBox == -1);
+    assert(level.paint({6, 4}, Brush::Wall) && level.resizeRoom(-1, -1));
+    assert((solver.spot(0).cell == Vec{6, 4}) && !solver.room(0).walls.count({6, 4}));
+
+    level = makeBlankLevel();
+    assert(level.paint({8, 0}, Brush::BoxGoal) && level.paint({0, 6}, Brush::Crate));
+    assert(level.resizeRoom(4, 4));
+    assert(!solver.room(0).walls.count({8, 0}) && !solver.room(0).walls.count({0, 6}));
+    assert(solver.room(0).walls.count({11, 0}) && solver.room(0).walls.count({0, 9}));
+    Workshop workshop;
+    workshop.enterRoom(level);
+    workshop.cursor = {12, 10};
+    workshop.edit(level, Action::ModelTool);
+    workshop.edit(level, Action::Confirm);
+    workshop.edit(level, Action::LightTool);
+    for (const auto action : {Action::Right, Action::Down, Action::Raise}) workshop.edit(level, action);
+    const auto& room = level.rooms[0];
+    const auto light = room.point.vector;
+    assert(level.resizeRoom(-1, -1));
+    assert(room.point.vector.x == light.x && room.point.vector.y == light.y && room.point.vector.z == light.z);
+    assert(room.decorations.size() == 1 && room.decorations.front().transform.position.x == 12);
+    assert(level.resizeRoom(-9, -7));
+    assert(room.point.vector.x < light.x && room.point.vector.z < light.z && room.point.vector.y == light.y);
+}
+
 void checkGamepad() {
     auto level = makeBlankLevel();
     Workshop workshop;
@@ -207,6 +325,18 @@ void checkGamepad() {
     edit(Action::Down);
     assert(room.point.intensity < point.intensity);
     edit(Action::RightShoulder);
+    assert(workshop.tool == Tool::File && workshop.fileAction == FileAction::SaveLevel);
+    assert(edit(Action::ButtonA) == EditResult::ExecuteFile);
+    edit(Action::ButtonX);
+    assert(workshop.fileAction == FileAction::LoadLevel);
+    edit(Action::Up);
+    edit(Action::Up);
+    assert(workshop.fileAction == FileAction::Replay);
+    edit(Action::Down);
+    assert(workshop.fileAction == FileAction::SaveLevel);
+    edit(Action::NextItem);
+    assert(workshop.fileAction == FileAction::LoadLevel && edit(Action::Confirm) == EditResult::ExecuteFile);
+    edit(Action::RightShoulder);
     assert(workshop.tool == Tool::Level);
 }
 
@@ -223,7 +353,11 @@ void checkEditing(Level level) {
     assert(!workshop.selected(room));
     edit(Action::NextObject);
     edit(Action::LeftShoulder);
+    assert(workshop.tool == Tool::File);
+    edit(Action::LeftShoulder);
     assert(workshop.tool == Tool::Light);
+    edit(Action::RightShoulder);
+    assert(workshop.tool == Tool::File);
     edit(Action::RightShoulder);
     assert(workshop.tool == Tool::Level);
     edit(Action::RightShoulder);
@@ -454,6 +588,11 @@ void checkMirror(Level level) {
     workshop.edit(level, Action::Left);
     const auto& room = level.rooms[level.solver.spot(0).room];
     assert(close(workshop.selected(room)->transform.position.x, x - 0.9F));
+    workshop.edit(level, Action::LevelTool);
+    workshop.brush = Brush::Size;
+    const int width = room.width;
+    assert(workshop.edit(level, Action::Right, quarter) == EditResult::GridChanged);
+    assert(room.width == width + 1 && level.solver.spot(0).flip);
 }
 
 }
@@ -463,6 +602,7 @@ int main(int, char** argv) {
                             MeshKind::Prism, MeshKind::Frustum, MeshKind::Floor}) checkMesh(kind);
     const auto levels = assetsDirectory(argv[0]) / "levels";
     checkPainting();
+    checkResize();
     checkGamepad();
     checkTextures();
     checkDirections(loadLevel(levels / "l01-enter-two-sides.json"));

@@ -2,10 +2,14 @@
 #include "platform/Window.hpp"
 #include "renderer/Renderer.hpp"
 
+#include <SDL_events.h>
+
 #include <chrono>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <thread>
 
@@ -95,7 +99,16 @@ public:
     void run(bool smoke) {
         Renderer renderer(assets_);
         if (smoke) {
-            smokeRender(renderer);
+            const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+            exports_ = fs::temp_directory_path() / ("parabrick-render-" + std::to_string(stamp));
+            if (!fs::create_directory(exports_)) throw std::runtime_error("cannot create smoke directory");
+            try {
+                smokeRender(renderer);
+            } catch (...) {
+                fs::remove_all(exports_);
+                throw;
+            }
+            fs::remove_all(exports_);
             return;
         }
         using Clock = std::chrono::steady_clock;
@@ -120,7 +133,7 @@ public:
             int height = 0;
             window_.drawableSize(width, height);
             if (width > 0 && height > 0) {
-                renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
+                renderFrame(renderer, width, height);
                 window_.present();
             }
             std::this_thread::sleep_until(frameStart + frameInterval);
@@ -141,23 +154,161 @@ private:
     static constexpr std::size_t customIndex = levelIds.size();
     std::optional<Level> custom_;
 
+    fs::path exports_ = assets_.parent_path() / "exports";
+    std::size_t nextModel_{};
+    bool screenshot_{};
+    std::string toast_;
+    float toastTime_{};
+    std::vector<Vec> replay_;
+    float replayDelay_{};
+
+    void notify(std::string message) {
+        toast_ = std::move(message);
+        toastTime_ = 2.5F;
+    }
+
+    fs::path nextOutput(const std::string& prefix, const char* extension) const {
+        for (unsigned i = 1; ; ++i) {
+            std::ostringstream stem;
+            stem << prefix << std::setfill('0') << std::setw(3) << i;
+            const auto file = exports_ / (stem.str() + extension);
+            if (fs::exists(file)) continue;
+            if (file.extension() == ".obj" && fs::exists(exports_ / (stem.str() + ".mtl"))) continue;
+            return file;
+        }
+    }
+
+    void importModel() {
+        std::vector<fs::path> paths;
+        for (const auto& directory : {assets_ / "models", exports_}) {
+            if (!fs::exists(directory)) continue;
+            const auto first = paths.size();
+            for (const auto& entry : fs::directory_iterator(directory)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".obj") paths.push_back(entry.path());
+            }
+            std::sort(paths.begin() + first, paths.end());
+        }
+        if (paths.empty()) return notify("未找到 OBJ 模型");
+        const auto& file = paths[nextModel_++ % paths.size()];
+        auto& objects = level_.rooms.at(currentRoom()).decorations;
+        Entity object;
+        object.mesh = MeshKind::CustomObj;
+        const fs::path directory = file.parent_path() == exports_ ? "exports" : "assets/models";
+        object.customMesh = (directory / file.filename()).generic_string();
+        const auto loaded = std::find_if(objects.begin(), objects.end(), [&](const Entity& e) {
+            return e.customMesh == object.customMesh;
+        });
+        object.geometry = loaded == objects.end() ? std::make_shared<ObjMesh>(ObjIO::loadObj(file)) : loaded->geometry;
+        object.material = object.geometry->parts.front().material;
+        float halfHeight = 0;
+        for (const auto& vertex : object.geometry->vertices) halfHeight = std::max(halfHeight, vertex.position.y);
+        object.transform.position = workshop_.cursorPosition(level_) + Vec3{0, halfHeight, 0};
+        objects.push_back(std::move(object));
+        workshop_.selection = objects.size() - 1;
+        fitCamera();
+        notify("已导入：" + file.filename().string());
+    }
+
+    void startReplay() {
+        if (!level_.solver.stepCount()) return notify("暂无步数可回放");
+        replay_ = level_.solver.moveDirs();
+        replayDelay_ = 0.20F;
+        toast_.clear();
+        workshop_.active = false;
+        level_.solver.reset();
+        clearMotion();
+        workshop_.enterRoom(level_);
+        fitCamera();
+    }
+
+    void executeFile(FileAction action) {
+        const auto file = exports_ / "custom_level.json";
+        try {
+            switch (action) {
+                case FileAction::SaveLevel:
+                    saveLevelJson(level_, file);
+                    return notify("已保存：exports/custom_level.json");
+                case FileAction::LoadLevel:
+                    if (!fs::exists(file)) return notify("尚无已保存关卡");
+                    custom_ = loadSavedLevel(file);
+                    changeLevel(customIndex);
+                    return notify("已读取：exports/custom_level.json");
+                case FileAction::ExportObj: {
+                    const auto id = level_.id.substr(0, level_.id.find('-'));
+                    const auto path = nextOutput("room_" + id + "_", ".obj");
+                    ObjIO::exportRoomObj(level_, currentRoom(), path);
+                    return notify("已导出：exports/" + path.filename().string());
+                }
+                case FileAction::ImportObj: return importModel();
+                case FileAction::Screenshot: screenshot_ = true; return;
+                case FileAction::Replay: return startReplay();
+            }
+        } catch (const std::exception& error) {
+            std::cerr << fileActions.at(static_cast<std::size_t>(action)) << ": " << error.what() << '\n';
+            if (action == FileAction::LoadLevel) return notify("读取失败，请检查关卡和模型文件");
+            if (action == FileAction::ImportObj) return notify("导入失败，请检查 OBJ 和 MTL 文件");
+            notify("写入失败，请检查目录权限和存储空间");
+        }
+    }
+
+    void renderFrame(Renderer& renderer, int width, int height) {
+        renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
+        if (!screenshot_) return;
+        screenshot_ = false;
+        try {
+            const auto file = nextOutput("shot_", ".png");
+            renderer.captureScreenshot(file, width, height);
+            notify("已截屏：exports/" + file.filename().string());
+        } catch (const std::exception& error) {
+            std::cerr << "PNG: " << error.what() << '\n';
+            notify("截屏失败，请检查目录权限和存储空间");
+        }
+        updateHud();
+    }
+
     void advance(float seconds) {
         animation_.advance(seconds);
         particles_.advance(seconds);
         if (!workshop_.active) particles_.emitIdle(level_, animation_);
+        if (!toast_.empty() && (toastTime_ -= seconds) <= 0) {
+            toast_.clear();
+            hud_.toast.clear();
+        }
+        if (replay_.empty() || (replayDelay_ -= seconds) > 0) return;
+        const auto step = level_.solver.stepCount();
+        if (step == replay_.size()) {
+            replay_.clear();
+            notify("回放完成");
+        } else {
+            const int previous = currentRoom();
+            moveInRoom(replay_[step]);
+            if (level_.solver.stepCount() != step + 1) throw std::logic_error("replay move failed");
+            if (currentRoom() != previous) workshop_.enterRoom(level_);
+            replayDelay_ = animation_.passage ? 0.32F : 0.20F;
+        }
+        updateHud();
     }
 
     void smokeRender(Renderer& renderer) {
         int width, height;
         window_.drawableSize(width, height);
         if (width <= 0 || height <= 0) throw std::runtime_error("empty drawable");
+        const auto press = [&](SDL_Keycode key) {
+            SDL_Event event{};
+            event.type = SDL_KEYDOWN;
+            event.key.keysym.sym = key;
+            if (SDL_PushEvent(&event) != 1) throw std::runtime_error("cannot enqueue SDL key");
+            const auto input = window_.pollInput();
+            if (input.actions.size() != 1) throw std::runtime_error("expected one keyboard action");
+            handle(input.actions.front());
+        };
         const auto state = [](GLenum name) {
             GLint value;
             glGetIntegerv(name, &value);
             return value;
         };
         const auto drawFrame = [&] {
-            renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
+            renderFrame(renderer, width, height);
             window_.present();
             GLint viewport[4]{};
             glGetIntegerv(GL_VIEWPORT, viewport);
@@ -167,6 +318,7 @@ private:
                 || state(GL_CURRENT_PROGRAM) || state(GL_VERTEX_ARRAY_BINDING)
                 || state(GL_ARRAY_BUFFER_BINDING) || state(GL_TEXTURE_BINDING_2D)
                 || state(GL_ACTIVE_TEXTURE) != GL_TEXTURE0 || state(GL_UNPACK_ALIGNMENT) != 4
+                || state(GL_PACK_ALIGNMENT) != 4
                 || state(GL_BLEND_SRC_RGB) != GL_ONE || state(GL_BLEND_DST_RGB) != GL_ZERO
                 || state(GL_BLEND_SRC_ALPHA) != GL_ONE || state(GL_BLEND_DST_ALPHA) != GL_ZERO
                 || state(GL_DEPTH_WRITEMASK) != GL_TRUE || glIsEnabled(GL_SCISSOR_TEST) != GL_FALSE
@@ -347,6 +499,41 @@ private:
         if (!hud_.solved || particles_.victory() != 1 || particles_.size()) {
             throw std::runtime_error("undo to victory did not restore the board");
         }
+        const auto solution = level_.solver.moveDirs();
+        for (int i = 0; i < 8; ++i) handle(Action::OrbitRight);
+        press(SDLK_h);
+        advance(0.21F);
+        if (level_.solver.moveDirs() != std::vector<Vec>{solution.front()}) {
+            throw std::runtime_error("replay direction changed with camera");
+        }
+        drawFrame();
+        handle(Action::Undo);
+        if (!replay_.empty() || level_.solver.stepCount() != 1) throw std::runtime_error("replay stop failed");
+        handle(Action::Undo);
+        if (level_.solver.stepCount()) throw std::runtime_error("undo after replay failed");
+        for (auto dir : solution) moveInRoom(dir);
+        handle(Action::ResetCamera);
+        handle(Action::ToggleMode);
+        press(SDLK_6);
+        handle(Action::Up);
+        handle(Action::ButtonA);
+        if (replay_ != solution || workshop_.active || level_.solver.stepCount()) {
+            throw std::runtime_error("workshop replay failed");
+        }
+        bool passage = false;
+        for (int frame = 0; frame < 240 && !replay_.empty(); ++frame) {
+            advance(0.05F);
+            if (!replay_.empty() && !hud_.banner.empty()) throw std::runtime_error("replay banner");
+            if (animation_.passage && !passage) {
+                passage = true;
+                drawFrame();
+            }
+            if (frame % 20 == 0) drawFrame();
+        }
+        if (!passage || !replay_.empty() || !hud_.solved || level_.solver.moveDirs() != solution
+            || hud_.toast != "回放完成" || !particles_.size()) throw std::runtime_error("replay finish failed");
+        drawFrame();
+        std::cout << "Verified replay, interruption, undo, room passages and victory in " << solution.size() << " moves\n";
         advance(0.1F);
         handle(Action::Reset);
         if (particles_.size()) throw std::runtime_error("particles survived reset");
@@ -427,17 +614,39 @@ private:
         handle(Action::RightShoulder);
         if (index_ != 0) throw std::runtime_error("R1 did not wrap to the first level");
         handle(Action::ToggleMode);
-        handle(Action::RightShoulder);
+        handle(Action::LevelTool);
         handle(Action::ButtonA);
         if (!level_.solver.room(0).walls.count({3, 3})) throw std::runtime_error("built-in edit failed");
+        const auto selectBrush = [&](Brush brush, Action next) {
+            for (std::size_t i = 0; i < brushNames.size() && workshop_.brush != brush; ++i) handle(next);
+            if (workshop_.brush != brush) throw std::runtime_error("failed to select brush");
+        };
+        const auto resize = [&](Action action, int expectedWidth, int expectedHeight) {
+            const auto view = camera_.view();
+            handle(action);
+            const auto& grid = level_.solver.room(currentRoom());
+            const auto& scene = level_.rooms.at(currentRoom());
+            if (grid.width != expectedWidth || grid.height != expectedHeight
+                || scene.width != grid.width || scene.height != grid.height
+                || view.values == camera_.view().values) {
+                throw std::runtime_error("room resize or camera fit failed");
+            }
+            drawFrame();
+        };
+        selectBrush(Brush::Size, Action::NextItem);
+        resize(Action::Right, 8, 7);
         handle(Action::Start);
         if (level_.id != "custom" || hud_.solved || !(workshop_.cursor == Vec{4, 3})) {
             throw std::runtime_error("blank map was not initialized");
         }
-        checkPreviews(7);
-        drawFrame();
+        resize(Action::Down, 9, 8);
+        for (const bool gamepad : {false, true}) {
+            hud_ = hudText(level_, index_, levelIds.size(), workshop_, gamepad);
+            checkPreviews(8);
+        }
+        resize(Action::Up, 9, 7);
+        selectBrush(Brush::Portal, Action::ButtonX);
         for (int i = 0; i < 3; ++i) handle(Action::Right);
-        for (int i = 0; i < 6; ++i) handle(Action::ButtonX);
         handle(Action::ButtonA);
         drawFrame();
         handle(Action::ToggleMode);
@@ -447,7 +656,9 @@ private:
         }
         if (currentRoom() != 1) throw std::runtime_error("custom room entry failed");
         handle(Action::ToggleMode);
-        for (int i = 0; i < 6; ++i) handle(Action::ButtonX);
+        selectBrush(Brush::Size, Action::ButtonX);
+        resize(Action::Right, 6, 5);
+        selectBrush(Brush::PlayerGoal, Action::ButtonX);
         handle(Action::ButtonA);
         drawFrame();
         handle(Action::ToggleMode);
@@ -461,21 +672,112 @@ private:
         handle(Action::ButtonX);
         if (level_.solver.stepCount() || currentRoom() != 1) throw std::runtime_error("custom reset failed");
         handle(Action::RightShoulder);
-        if (index_ != 0 || level_.solver.room(0).walls.count({3, 3}) || level_.rooms[0].decorations.size() != count + 9) {
+        if (index_ != 0 || level_.solver.room(0).walls.count({3, 3}) || level_.rooms[0].width != 7
+            || level_.rooms[0].decorations.size() != count + 9) {
             throw std::runtime_error("built-in grid or workshop decorations lost");
         }
         handle(Action::PreviousLevel);
-        if (index_ != customIndex || currentRoom() != 1 || !level_.solver.room(1).playerGoals.count({2, 2})) {
+        if (index_ != customIndex || currentRoom() != 1 || level_.rooms[1].width != 6
+            || level_.solver.room(1).width != 6 || !level_.solver.room(1).playerGoals.count({2, 2})) {
             throw std::runtime_error("custom map lost after switching");
         }
         handle(Action::ToggleMode);
         handle(Action::LevelTool);
+        selectBrush(Brush::Size, Action::NextItem);
         handle(Action::Showcase);
         if (currentRoom() || level_.solver.entities().size() != 1 || !level_.solver.room(1).playerGoals.empty()) {
             throw std::runtime_error("V did not replace the custom map");
         }
         drawFrame();
-        std::cout << "Verified all 16 workshop previews, scissor restoration, gamepad switching and custom playtest\n";
+        std::cout << "Verified all 17 workshop previews, room resizing, camera fit, scissor restoration, "
+                     "keyboard and gamepad HUDs, gamepad switching and custom playtest\n";
+
+        handle(Action::LeftShoulder);
+        if (workshop_.tool != Tool::File) throw std::runtime_error("tool wrap failed");
+        const auto selectFile = [&](FileAction choice) {
+            for (std::size_t n = 0; n < fileActions.size() && workshop_.fileAction != choice; ++n) {
+                handle(Action::ButtonX);
+            }
+            if (workshop_.fileAction != choice) throw std::runtime_error("file action selection failed");
+        };
+        selectFile(FileAction::LoadLevel);
+        handle(Action::Confirm);
+        if (hud_.toast != "尚无已保存关卡") throw std::runtime_error("missing level feedback failed");
+        selectFile(FileAction::Replay);
+        handle(Action::ButtonA);
+        if (hud_.toast != "暂无步数可回放" || !workshop_.active) throw std::runtime_error("empty replay failed");
+        selectFile(FileAction::ImportObj);
+        // 仅使用随程序提供的两个模型，使额外放入的用户文件不影响循环顺序。
+        const auto samples = exports_ / "assets/models";
+        fs::create_directories(samples);
+        for (const auto* name : {"crystal.obj", "crystal.mtl", "pillar.obj", "pillar.mtl"}) {
+            fs::copy_file(assets_ / "models" / name, samples / name);
+        }
+        assets_ = samples.parent_path();
+        advance(2.6F);
+        const auto empty = pixels();
+        handle(Action::ButtonA);
+        const auto* object = workshop_.selected(level_.rooms.at(currentRoom()));
+        if (!object || object->mesh != MeshKind::CustomObj || !object->geometry || hud_.toast.empty()) {
+            throw std::runtime_error("model import failed");
+        }
+        const auto imported = pixels();
+        if (std::equal(empty.begin() + margin, empty.end() - margin, imported.begin() + margin)) {
+            throw std::runtime_error("imported model invisible");
+        }
+        handle(Action::MaterialTool);
+        handle(Action::NextItem);
+        handle(Action::TransformTool);
+        handle(Action::Raise);
+        drawFrame();
+        handle(Action::FileTool);
+        selectFile(FileAction::SaveLevel);
+        handle(Action::Confirm);
+        selectFile(FileAction::ExportObj);
+        handle(Action::ButtonA);
+        if (!fs::file_size(exports_ / "room_custom_001.obj") || !fs::file_size(exports_ / "room_custom_001.mtl")) {
+            throw std::runtime_error("room export failed");
+        }
+        selectFile(FileAction::ImportObj);
+        handle(Action::ButtonA);
+        handle(Action::ButtonA);
+        if (level_.rooms.at(currentRoom()).decorations.size() != 3
+            || level_.rooms.at(currentRoom()).decorations.back().customMesh != "exports/room_custom_001.obj") {
+            throw std::runtime_error("model cycle failed");
+        }
+        drawFrame();
+        selectFile(FileAction::LoadLevel);
+        handle(Action::ButtonA);
+        if (level_.rooms.at(currentRoom()).decorations.size() != 1
+            || level_.rooms.at(currentRoom()).decorations.front().material.texture != TextureKind::Stone) {
+            throw std::runtime_error("saved model not restored");
+        }
+        selectFile(FileAction::Screenshot);
+        handle(Action::Confirm);
+        drawFrame();
+        press(SDLK_p);
+        drawFrame();
+        if (!fs::file_size(exports_ / "shot_001.png") || !fs::file_size(exports_ / "shot_002.png")) {
+            throw std::runtime_error("screenshot failed");
+        }
+        for (const bool gamepad : {false, true}) {
+            hud_ = hudText(level_, index_, levelIds.size(), workshop_, gamepad, 0, toast_);
+            drawFrame();
+        }
+        glPixelStorei(GL_PACK_ALIGNMENT, 8);
+        glPixelStorei(GL_PACK_SKIP_ROWS, 1);
+        renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
+        renderer.captureScreenshot(exports_ / "gamepad.png", width, height);
+        if (state(GL_PACK_ALIGNMENT) != 8 || state(GL_PACK_SKIP_ROWS) != 1) {
+            throw std::runtime_error("screenshot lost caller pack state");
+        }
+        glPixelStorei(GL_PACK_ALIGNMENT, 4);
+        glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+        std::cout << "Verified SDL keys 6/P/H, gamepad HUD and custom pack state\n"
+                  << "Verified OBJ import/export, JSON round-trip and PNG screenshots at " << exports_ << std::endl;
+        advance(2.6F);
+        if (!hud_.toast.empty()) throw std::runtime_error("toast did not expire");
+        drawFrame();
     }
 
     int currentRoom() const { return level_.solver.spot(PushSolver::playerId).room; }
@@ -524,7 +826,7 @@ private:
     }
 
     void updateHud() {
-        hud_ = hudText(level_, index_, levelIds.size(), workshop_, window_.usingGamepad());
+        hud_ = hudText(level_, index_, levelIds.size(), workshop_, window_.usingGamepad(), replay_.size(), toast_);
         window_.setTitle(hud_.windowTitle().c_str());
     }
 
@@ -548,6 +850,7 @@ private:
             auto& saved = editedRooms_[index];
             saved.resize(next.rooms.size());
             next.rooms = std::move(saved);
+            next.syncRoomSizes();
         }
         level_ = std::move(next);
         index_ = index;
@@ -558,9 +861,13 @@ private:
     }
 
     void move(Vec dir) {
+        const auto from = level_.solver.spot(PushSolver::playerId);
+        moveInRoom(roomDirection(screenToGridDirection(dir, camera_.yaw()), from.flip));
+    }
+
+    void moveInRoom(Vec dir) {
         auto& solver = level_.solver;
         const auto from = solver.spot(PushSolver::playerId);
-        dir = roomDirection(screenToGridDirection(dir, camera_.yaw()), from.flip);
         const auto turn = solver.move(PushSolver::playerId, dir);
         animation_.animate(solver, turn, dir, camera_);
         particles_.onMove(level_, from, dir, turn);
@@ -591,16 +898,28 @@ private:
     }
 
     void handle(Action action) {
+        if (!replay_.empty()) {
+            replay_.clear();
+            notify("回放已停止");
+            if (action == Action::Screenshot) screenshot_ = true;
+            updateHud();
+            return;
+        }
         const int previous = currentRoom();
         const auto count = levelIds.size() + (index_ == customIndex || custom_.has_value());
         if (!workshop_.active) {
             if (action == Action::Start) action = Action::ResetCamera;
             if (action == Action::LeftShoulder) action = Action::PreviousLevel;
             if (action == Action::RightShoulder) action = Action::NextLevel;
+            if (action == Action::Fit && window_.usingGamepad() && level_.solver.isWin()) action = Action::Replay;
         }
         if (animation_.passage && (action == Action::OrbitLeft || action == Action::OrbitRight
                                    || action == Action::ResetCamera)) return;
         switch (action) {
+            case Action::Screenshot: screenshot_ = true; break;
+            case Action::Replay:
+                if (!workshop_.active) startReplay();
+                break;
             case Action::PreviousLevel:
                 changeLevel((index_ + count - 1) % count);
                 break;
@@ -620,8 +939,11 @@ private:
                     if (result == EditResult::NewLevel) {
                         custom_ = makeBlankLevel();
                         changeLevel(customIndex);
+                    } else if (result == EditResult::ExecuteFile) {
+                        executeFile(workshop_.fileAction);
                     } else if (result == EditResult::GridChanged) {
                         clearMotion();
+                        if (workshop_.brush == Brush::Size) fitCamera();
                     } else if (result == EditResult::ResetCamera) {
                         camera_ = {};
                         fitCamera();

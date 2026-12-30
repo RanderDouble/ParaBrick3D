@@ -5,15 +5,18 @@
 
 namespace parabrick {
 
-enum class Tool { Level, Model, Transform, Material, Light };
-enum class EditResult { None, GridChanged, Showcase, NewLevel, ResetCamera };
+enum class Tool { Level, Model, Transform, Material, Light, File };
+enum class EditResult { None, GridChanged, Showcase, NewLevel, ResetCamera, ExecuteFile };
+enum class FileAction { SaveLevel, LoadLevel, ExportObj, ImportObj, Screenshot, Replay };
+inline constexpr std::array fileActions{"保存关卡", "读取关卡", "导出模型", "导入模型", "保存截屏", "步数回放"};
+static_assert(fileActions.size() == static_cast<std::size_t>(FileAction::Replay) + 1);
 enum class TransformMode { Move, Rotate, Scale };
 enum class LightMode { PointPosition, PointPower, SunDirection, SunPower };
 
 inline constexpr std::array textureNames{"纯色", "石材", "地砖", "木纹", "金属"};
 static_assert(textureNames.size() == static_cast<std::size_t>(TextureKind::BrushedMetal) + 1);
-inline constexpr std::array brushNames{"石墙", "空地", "木箱", "玩家", "箱目标", "人目标", "嵌套箱"};
-static_assert(brushNames.size() == static_cast<std::size_t>(Brush::Portal) + 1);
+inline constexpr std::array brushNames{"石墙", "空地", "木箱", "玩家", "箱目标", "人目标", "嵌套箱", "尺寸"};
+static_assert(brushNames.size() == static_cast<std::size_t>(Brush::Size) + 1);
 
 inline constexpr std::array objectKinds{
     MeshKind::Cube, MeshKind::Sphere, MeshKind::Cylinder, MeshKind::Cone, MeshKind::Prism,
@@ -53,6 +56,7 @@ struct Workshop {
     std::size_t item{};
     TransformMode transformMode{};
     LightMode lightMode{};
+    FileAction fileAction{};
     std::size_t selection{};
     parabox::Vec cursor{};
 

@@ -20,7 +20,7 @@ inline constexpr std::array<std::string_view, 20> levelIds{
     "l16-ref-carry-simple", "l17-flip-first", "l18-flip-ref-maze", "l19-flip-elbows", "l20-flip-ref-basket"
 };
 
-enum class Brush { Wall, Floor, Crate, Player, BoxGoal, PlayerGoal, Portal };
+enum class Brush { Wall, Floor, Crate, Player, BoxGoal, PlayerGoal, Portal, Size };
 
 struct Level {
     std::string id;
@@ -30,10 +30,14 @@ struct Level {
     nlohmann::json decoration;
 
     bool paint(parabox::Vec cell, Brush brush);
+    bool resizeRoom(int deltaWidth, int deltaHeight);
+    void syncRoomSizes();
 };
 
 Level makeBlankLevel();
 std::filesystem::path assetsDirectory(const std::filesystem::path& executable);
 Level loadLevel(const std::filesystem::path& file);
+void saveLevelJson(const Level& level, const std::filesystem::path& file);
+Level loadSavedLevel(const std::filesystem::path& file);
 
 }

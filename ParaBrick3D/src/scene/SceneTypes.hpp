@@ -2,6 +2,7 @@
 
 #include "math/Math.hpp"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -38,14 +39,18 @@ struct Light {
     float intensity{1.0F};
 };
 
-enum class MeshKind { Floor, Cube, Sphere, Cylinder, Cone, Prism, Frustum, Door, Window, Wall };
+enum class MeshKind { Floor, Cube, Sphere, Cylinder, Cone, Prism, Frustum, Door, Window, Wall, CustomObj };
 inline constexpr float doorHeight = 1.32F;
+
+struct ObjMesh;
 
 struct Entity {
     Transform transform;
     Material material;
     MeshKind mesh{MeshKind::Cube};
     bool exhibit{};
+    std::string customMesh{};
+    std::shared_ptr<const ObjMesh> geometry{};
 };
 
 struct Room {

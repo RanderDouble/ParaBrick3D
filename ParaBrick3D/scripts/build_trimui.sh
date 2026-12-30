@@ -69,9 +69,11 @@ podman run --rm --security-opt label=disable \
         -I/opt/sys-include \
         /work/src/app/main.cpp \
         /work/src/gameplay/LevelLoader.cpp \
+        /work/src/scene/ObjIO.cpp \
         /work/src/scene/Particles.cpp \
         /work/src/scene/Workshop.cpp \
         /work/src/renderer/Primitives.cpp \
+        /work/src/renderer/Screenshot.cpp \
         /work/src/renderer/Textures.cpp \
         /work/src/platform/Window.cpp \
         /work/src/renderer/Renderer.cpp \

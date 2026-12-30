@@ -20,7 +20,8 @@ for source in "$SCRIPT_DIR/build_trimui.sh" "$PROJECT_DIR"/src/*/*.{cpp,hpp}; do
 done
 
 echo "[deploy_trimui] Pushing binary and launcher to $APP_DIR..."
-adb shell "mkdir -p $APP_DIR/assets/levels $APP_DIR/assets/fonts"
+adb shell "mkdir -p $APP_DIR/assets/levels $APP_DIR/assets/fonts $APP_DIR/assets/models"
+adb push "$PROJECT_DIR"/assets/models/*.{obj,mtl} "$APP_DIR/assets/models/"
 adb push "$PROJECT_DIR"/assets/levels/*.json "$APP_DIR/assets/levels/"
 adb push "$PROJECT_DIR/assets/fonts/hud_font.bin" "$APP_DIR/assets/fonts/"
 adb push "$BIN_PATH" "$APP_DIR/parabrick3d"

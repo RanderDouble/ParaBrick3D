@@ -1,4 +1,5 @@
 #include "renderer/Renderer.hpp"
+#include "renderer/Screenshot.hpp"
 #include "renderer/Textures.hpp"
 
 #include <algorithm>
@@ -481,11 +482,14 @@ Renderer::~Renderer() {
     glDeleteBuffers(1, &hudBuffer_);
     glDeleteVertexArrays(1, &hudArray_);
     glDeleteProgram(hudProgram_);
-    for (const Mesh& mesh : meshes_) {
-        glDeleteBuffers(1, &mesh.vertexBuffer);
-        glDeleteVertexArrays(1, &mesh.vertexArray);
-    }
+    for (const Mesh& mesh : meshes_) deleteMesh(mesh);
+    for (const auto& entry : customMeshes_) deleteMesh(entry.second);
     glDeleteProgram(program_);
+}
+
+void Renderer::deleteMesh(const Mesh& mesh) {
+    glDeleteBuffers(1, &mesh.vertexBuffer);
+    glDeleteVertexArrays(1, &mesh.vertexArray);
 }
 
 Renderer::Mesh Renderer::uploadMesh(const std::vector<Vertex>& vertices) {
@@ -512,11 +516,17 @@ void Renderer::drawScreen() const {
     glDrawArrays(GL_TRIANGLES, 0, floor.vertexCount);
 }
 
-void Renderer::draw(const Entity& entity, const Mat4& parent) const {
-    const Mat4 model = parent * entity.transform.matrix();
-    if (entity.mesh == MeshKind::Door) return drawDoor(model, entity.material);
-    if (entity.mesh == MeshKind::Window) return drawWindow(model, entity.material);
-    if (entity.mesh == MeshKind::Wall) return drawWall(model, entity.material);
+void Renderer::drawMesh(const Entity& entity, const Mat4& model, Surface surface,
+                        std::size_t first, std::size_t count) const {
+    const Mesh* mesh;
+    if (entity.mesh == MeshKind::CustomObj) {
+        auto [it, inserted] = customMeshes_.try_emplace(entity.geometry);
+        if (inserted) it->second = uploadMesh(entity.geometry->vertices);
+        mesh = &it->second;
+    } else {
+        mesh = &meshes_.at(static_cast<std::size_t>(entity.mesh));
+        count = mesh->vertexCount;
+    }
     const auto normalMatrix = model.normalMatrix();
     glUniformMatrix4fv(uniforms_.model, 1, GL_FALSE, model.values.data());
     glUniformMatrix3fv(uniforms_.normalMatrix, 1, GL_FALSE, normalMatrix.data());
@@ -534,37 +544,15 @@ void Renderer::draw(const Entity& entity, const Mat4& parent) const {
         boundTexture_ = kind;
     }
     const bool curved = entity.mesh == MeshKind::Sphere || entity.mesh == MeshKind::Cylinder
-                     || entity.mesh == MeshKind::Cone || entity.mesh == MeshKind::Prism;
+                     || entity.mesh == MeshKind::Cone || entity.mesh == MeshKind::Prism
+                     || entity.mesh == MeshKind::CustomObj;
     glUniform1i(uniforms_.surface, kind == TextureKind::None ? 0 : (curved ? 2 : 1));
-    const Mesh& mesh = meshes_.at(static_cast<std::size_t>(entity.mesh));
-    glBindVertexArray(mesh.vertexArray);
-    glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount);
-}
-
-void Renderer::drawDoor(const Mat4& model, Material material) const {
-    const Material trim{material.color * 0.44F, material.shininess, material.emission, material.texture};
-    draw({{{0, -0.46F, 0}, {1, 0.08F, 0.74F}}, material}, model);
-    for (float x : {-0.41F, 0.41F}) {
-        draw({{{x, -0.39F, 0}, {0.18F, 0.22F, 1}}, trim, MeshKind::Frustum}, model);
-        draw({{{x, 0.05F, 0}, {0.10F, 0.66F, 0.58F}}, material, MeshKind::Cylinder}, model);
-    }
-    draw({{{0, 0.43F, 0}, {1, 0.10F, 0.88F}}, trim}, model);
-    draw({{{0, 0.49F, 0}, {0.72F, 0.02F, 0.77F}}, material}, model);
-}
-
-void Renderer::drawWindow(const Mat4& model, Material material) const {
-    const Material pane{material.color * 0.30F + Vec3{0.04F, 0.26F, 0.36F},
-                        material.shininess, material.emission + 0.52F, material.texture};
-    draw({{{}, {0.86F, 0.82F, 0.28F}}, pane}, model);
-    for (float side : {-1.0F, 1.0F}) {
-        draw({{{0, side * 0.455F, 0}, {1, 0.09F, 1}}, material}, model);
-        draw({{{side * 0.46F, 0, 0}, {0.08F, 0.82F, 1}}, material}, model);
-    }
-    draw({{{}, {0.055F, 0.82F, 0.74F}}, material}, model);
-}
-
-void Renderer::drawWall(const Mat4& model, Material material) const {
-    draw({{}, material, MeshKind::Cube}, model);
+    if (surface == Surface::Wall) glUniform1i(uniforms_.wall, GL_TRUE);
+    if (surface == Surface::Player) glUniform1i(uniforms_.player, GL_TRUE);
+    glBindVertexArray(mesh->vertexArray);
+    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first), static_cast<GLsizei>(count));
+    if (surface == Surface::Player) glUniform1i(uniforms_.player, GL_FALSE);
+    if (surface == Surface::Wall) glUniform1i(uniforms_.wall, GL_FALSE);
 }
 
 void Renderer::drawAxes(Vec3 origin) const {
@@ -589,6 +577,7 @@ void Renderer::drawAxes(Vec3 origin) const {
 }
 
 void Renderer::drawWorkshop(const Level& level, const Room& room, const Workshop& workshop) const {
+    if (workshop.tool == Tool::File) return;
     if (workshop.tool == Tool::Light) {
         draw({{room.point.vector, {0.34F, 0.34F, 0.34F}}, {room.point.color * 0.65F, 32, 1.0F}, MeshKind::Sphere});
         if (workshop.pointLight()) drawAxes(room.point.vector);
@@ -637,127 +626,6 @@ void Renderer::bindView(const Room& room, const View& view) const {
     uniformVec3(uniforms_.pointColor, room.point.color * room.point.intensity);
 }
 
-void Renderer::drawLamp(Vec3 center, const Room& room, Material trim) const {
-    const auto model = Mat4::translate(center);
-    draw({{{0, 2.36F, 0.68F}, {0.105F, 0.40F, 0.105F}, 0, 1.570796327F},
-          trim, MeshKind::Cylinder}, model);
-    const auto light = room.directional.color;
-    const Material glow{{light.x, light.y * 0.63F, light.z * 0.23F}, 48, 0.80F};
-    draw({{{0, 2.12F, 0.88F}, {0.44F, 0.44F, 0.44F}}, glow, MeshKind::Sphere}, model);
-    draw({{{0, 2.45F, 0.88F}, {0.43F, 0.29F, 0.43F}}, trim, MeshKind::Cone}, model);
-}
-
-std::vector<Entity> Renderer::drawBoard(const Frame& frame, const View& view) const {
-    const auto& room = frame.level.rooms[view.room];
-    const auto& grid = frame.level.solver.room(view.room);
-    const auto [floor, wall] = roomColors(room.hsv, view.screenRatio, frame.particles.victory());
-    const Vec3 base = floor * 0.36F;
-    const float w = static_cast<float>(room.width);
-    const float h = static_cast<float>(room.height);
-    const float cx = (w - 1) * 0.5F;
-    const float cz = (h - 1) * 0.5F;
-    constexpr float cutHeight = 0.06F;
-    WallProjection projection{};
-    std::vector<Entity> ghosts;
-    const Material stone{wall, 40, 0, TextureKind::Stone};
-    const Material footing{wall * 0.44F, 40, 0, TextureKind::Stone};
-    const Material trim{wall * 0.20F + Vec3{0.045F, 0.038F, 0.035F}, 58, 0.05F, TextureKind::BrushedMetal};
-    const int lampSpacing = room.width >= 7 ? 4 : 3;
-    int lastLamp = -lampSpacing;
-    if (!view.depth) {
-        projection = view.camera->wallProjection(room.width, room.wallHeight(), view.mirrored);
-        glDisable(GL_DEPTH_TEST);
-        glDisable(GL_CULL_FACE);
-        glUniform1i(uniforms_.background, GL_TRUE);
-        uniformVec3(uniforms_.color, floor);
-        drawScreen();
-        glUniform1i(uniforms_.background, GL_FALSE);
-        glEnable(GL_CULL_FACE);
-        glEnable(GL_DEPTH_TEST);
-        draw({{{cx, -0.21F, cz}, {w + 0.06F, 0.41F, h + 0.06F}}, {base, 18}});
-        draw({{{cx, -0.30F, cz}, {w + 0.075F, 0.046F, h + 0.075F}}, {wall, 24, 0.3F}});
-    }
-
-    for (int row = 0; row < room.height; ++row) {
-        for (int column = 0; column < room.width; ++column) {
-            const parabox::Vec cell{column, row};
-            const auto center = position(cell);
-            const float x = center.x, z = center.z;
-            if (view.depth) {
-                const auto color = grid.walls.count(cell) ? wall : floor;
-                draw({{center, {1, 1, 1}}, {color}, MeshKind::Floor});
-                continue;
-            }
-            if (grid.walls.count(cell)) {
-                const bool cut = wallOccludesFloor(grid, cell, projection);
-                glUniform1i(uniforms_.wall, GL_TRUE);
-                if (cut) {
-                    draw({{{x, cutHeight * 0.5F, z}, {1, cutHeight, 1}}, footing});
-                    const float top = room.wallHeight(row);
-                    ghosts.push_back({{{x, (top + cutHeight) * 0.5F, z}, {1, top - cutHeight, 1}}, {wall}});
-                    glUniform1i(uniforms_.wall, GL_FALSE);
-                    continue;
-                }
-                for (float y = 0.5F; y < room.wallHeight(row); y += 1.0F) {
-                    draw({{{x, y, z}, {1, 1, 1}}, stone});
-                }
-                glUniform1i(uniforms_.wall, GL_FALSE);
-                if ((column == 0 || column == room.width - 1) && (row == 0 || row == room.height - 1)) {
-                    const float px = x + (column ? 0.49F : -0.49F);
-                    const float pz = z + (row ? 0.49F : -0.49F);
-                    draw({{{px, 1.50F, pz}, {0.36F, 2.80F, 0.36F}}, trim, MeshKind::Prism});
-                    draw({{{px, 0.10F, pz}, {0.46F, 0.20F, 0.46F}}, trim, MeshKind::Frustum});
-                    draw({{{px, 2.92F, pz}, {0.46F, 0.20F, 0.46F}, 0, 3.14159265F}, trim, MeshKind::Frustum});
-                }
-                // 厚墙在最靠近通道的一排挂灯，避开窗口和相邻灯具。
-                if (row <= room.height / 2 && row + 1 < room.height && !grid.walls.count({column, row + 1})) {
-                    if (room.width >= 6 && column == room.width / 2) {
-                        draw({{{x, 1.56F, z + 0.51F}, {0.76F, 0.62F, 0.07F}}, trim, MeshKind::Window});
-                    } else if (column - lastLamp >= lampSpacing) {
-                        drawLamp(center, room, trim);
-                        lastLamp = column;
-                    }
-                }
-                continue;
-            }
-
-            const float check = (row + column) % 2 ? 0.94F : 1.0F;
-            draw({{center, {0.975F, 1, 0.975F}}, {floor * check, 28, 0, TextureKind::Tile}, MeshKind::Floor});
-            // 门框只占底层，通道上方敞开。
-            if (column && row && column + 1 < room.width && row + 1 < room.height) continue;
-            for (const auto side : {parabox::Vec{0, 1}, {1, 0}, {0, -1}, {-1, 0}}) {
-                if (grid.contains(cell + side)) continue;
-                const auto edge = center + position(side) * 0.455F;
-                const auto yaw = std::atan2(static_cast<float>(side.x), static_cast<float>(side.y));
-                const bool cut = dot(position(side), projection.ray) < -0.0001F;
-                const Transform doorway{edge + Vec3{0, doorHeight * 0.5F, 0}, {0.96F, doorHeight, 0.16F}, yaw};
-                if (cut) {
-                    draw({{edge + Vec3{0, cutHeight * 0.5F, 0}, {0.96F, cutHeight, 0.16F}, yaw}, footing});
-                    ghosts.push_back({doorway, {wall}, MeshKind::Door});
-                } else {
-                    draw({doorway, {wall, 30, 0.38F, TextureKind::BrushedMetal}, MeshKind::Door});
-                }
-            }
-        }
-    }
-
-    const auto goals = [&](const std::set<parabox::Vec>& cells, bool player) {
-        for (const auto cell : cells) {
-            drawGoal(position(cell), player, base, frame.particles.victory(), view.depth > 0);
-        }
-    };
-    goals(grid.boxGoals, false);
-    goals(grid.playerGoals, true);
-    const auto distanceSquared = [&](const Entity& ghost) {
-        const auto offset = ghost.transform.position - projection.eye;
-        return dot(offset, offset);
-    };
-    std::stable_sort(ghosts.begin(), ghosts.end(), [&](const Entity& a, const Entity& b) {
-        return distanceSquared(a) > distanceSquared(b);
-    });
-    return ghosts;
-}
-
 void Renderer::drawGhosts(const std::vector<Entity>& ghosts, const parabox::Room& grid) const {
     if (ghosts.empty()) return;
     glEnable(GL_BLEND);
@@ -788,85 +656,6 @@ void Renderer::drawGhosts(const std::vector<Entity>& ghosts, const parabox::Room
     glDisable(GL_BLEND);
 }
 
-void Renderer::drawGoal(Vec3 center, bool player, Vec3 base, float win, bool miniature) const {
-    const auto tint = linearRgb(player ? hsvToRgb(0.9F, 0.74F, 1) : crateColor);
-    const Material glow{tint + Vec3{0.42F, 0.42F, 0.42F} * win, 30, 0.48F};
-    const Material inset{base * (1 - win) + glow.color * win};
-    const float angle = player ? 0.785398F * (1 - win) : 0;
-    const auto model = Mat4::translate(center) * Mat4::rotate({0, 1, 0}, angle);
-    const auto square = [&](float size, float y, Material material) {
-        draw({{{0, y, 0}, {size, 1, size}}, material, MeshKind::Floor}, model);
-    };
-    if (player) {
-        square(0.67F + 0.43F * win, 0.016F, glow);
-        square(0.53F, 0.018F, inset);
-        square(0.38F, 0.020F, glow);
-        square(0.23F, 0.022F, inset);
-    } else {
-        square(0.88F + 0.1F * win, 0.016F, glow);
-        square(miniature ? 0.56F : 0.70F, 0.018F, inset);
-    }
-}
-
-void Renderer::drawPlayer(const Mat4& model) const {
-    const Material shell{linearRgb(playerColor), 45, 0.12F};
-    glUniform1i(uniforms_.player, GL_TRUE);
-    draw({{{}, {1, 1, 1}}, shell}, model);
-    glUniform1i(uniforms_.player, GL_FALSE);
-}
-
-void Renderer::drawCrate(const Mat4& model) const {
-    const auto orange = linearRgb(crateColor);
-    const Material wood{orange, 22, 0.05F, TextureKind::WoodCrate};
-    const Material gold{linearRgb(hsvToRgb(0.11F, 0.65F, 1)), 34, 0.10F, TextureKind::BrushedMetal};
-    draw({{{0, 0.50F, 0}, {0.90F, 0.94F, 0.90F}}, wood}, model);
-    draw({{{0, 0.04F, 0}, {0.94F, 0.08F, 0.94F}}, gold}, model);
-    draw({{{0, 0.94F, 0}, {0.94F, 0.08F, 0.94F}}, gold}, model);
-    draw({{{0, 0.985F, 0}, {0.84F, 0.03F, 0.84F}}, wood}, model);
-}
-
-void Renderer::drawPortalBody(const Mat4& model, RoomColors colors, const parabox::Room* grid, bool flip) const {
-    const auto [floor, wall] = colors;
-    const Material body{wall, 38, 0.08F, TextureKind::BrushedMetal};
-    const Material recess{floor * 0.065F, 16};
-
-    draw({{{0, 0.05F, 0}, {0.96F, 0.10F, 0.96F}}, body}, model);
-    draw({{{0, 0.50F, 0}, {0.72F, 0.80F, 0.72F}}, recess}, model);
-    draw({{{0, 0.95F, 0}, {0.96F, 0.10F, 0.96F}}, body}, model);
-
-    for (const auto side : {parabox::Vec{0, 1}, {1, 0}, {0, -1}, {-1, 0}}) {
-        const bool lateral = side.x != 0;
-        const int length = grid ? (lateral ? grid->height : grid->width) : 3;
-        const auto isWall = [&](int i) {
-            if (!grid) return i != 1;
-            parabox::Vec cell = lateral ? parabox::Vec{side.x < 0 ? 0 : grid->width - 1, i}
-                                        : parabox::Vec{i, side.y < 0 ? 0 : grid->height - 1};
-            if (flip) cell.x = grid->width - 1 - cell.x;
-            return grid->walls.count(cell) != 0;
-        };
-        // 合并连续墙段，避免同一平面在推箱时出现细缝。
-        for (int i = 0; i < length;) {
-            const int start = i;
-            const bool solid = isWall(i++);
-            while (i < length && isWall(i) == solid) ++i;
-            const float span = 0.96F * (i - start) / length;
-            const float along = 0.48F * (start + i) / length - 0.48F;
-            const auto segment = [&](float offset, float y, float thickness, float height, Material material) {
-                const Vec3 center = lateral ? Vec3{side.x * offset, y, along}
-                                            : Vec3{along, y, side.y * offset};
-                const Vec3 size = lateral ? Vec3{thickness, height, span} : Vec3{span, height, thickness};
-                draw({{center, size}, material}, model);
-            };
-            if (solid) {
-                segment(0.42F, 0.50F, 0.12F, 0.80F, body);
-            } else {
-                segment(0.36F, 0.50F, 0.012F, 0.80F, recess);
-                segment(0.453F, 0.11F, 0.05F, 0.02F, {wall, 32, 0.48F});
-            }
-        }
-    }
-}
-
 void Renderer::drawPortal(const Frame& frame, const View& view, int index, const Mat4& model) const {
     const auto& solver = frame.level.solver;
     const auto& box = solver.entities()[index];
@@ -886,7 +675,7 @@ void Renderer::drawPortal(const Frame& frame, const View& view, int index, const
         glUniform1i(uniforms_.mirror, box.spot.flip);
         glUniform1i(uniforms_.textured, GL_TRUE);
     }
-    draw({{{0, 1.002F, 0}, {0.96F, 1, 0.96F}}, {colors.floor}, MeshKind::Floor}, model);
+    drawPortalTop(model, colors);
     glUniform1i(uniforms_.textured, GL_FALSE);
     glUniform1i(uniforms_.mirror, GL_FALSE);
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -895,7 +684,22 @@ void Renderer::drawPortal(const Frame& frame, const View& view, int index, const
 void Renderer::renderRoom(const Frame& frame, const View& view) const {
     bindView(frame.level.rooms[view.room], view);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    const auto ghosts = drawBoard(frame, view);
+    const auto& room = frame.level.rooms[view.room];
+    const auto colors = roomColors(room.hsv, view.screenRatio, frame.particles.victory());
+    WallProjection projection{};
+    if (!view.depth) {
+        projection = view.camera->wallProjection(room.width, room.wallHeight(), view.mirrored);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
+        glUniform1i(uniforms_.background, GL_TRUE);
+        uniformVec3(uniforms_.color, colors.floor);
+        drawScreen();
+        glUniform1i(uniforms_.background, GL_FALSE);
+        glEnable(GL_CULL_FACE);
+        glEnable(GL_DEPTH_TEST);
+    }
+    const auto ghosts = drawBoard(frame.level, view.room, colors, frame.particles.victory(),
+                                  view.depth > 0, view.depth ? nullptr : &projection);
     const auto& entities = frame.level.solver.entities();
     for (int i = 0; i < static_cast<int>(entities.size()); ++i) {
         const auto pose = frame.animation.visiblePose(i, entities[i].spot, view.room, frame.outgoing);
@@ -915,14 +719,7 @@ void Renderer::renderRoom(const Frame& frame, const View& view) const {
     }
     if (view.depth) return;
     glUniform1i(uniforms_.board, GL_FALSE);
-    for (const auto& entity : frame.level.rooms[view.room].decorations) {
-        if (entity.exhibit) {
-            const auto& p = entity.transform.position;
-            draw({{{p.x, -0.18F, p.z}, {0.98F, 0.16F, 0.98F}},
-                  {{0.066F, 0.102F, 0.17F}, 36}, MeshKind::Cylinder});
-        }
-        draw(entity);
-    }
+    drawDecorations(room);
     if (!frame.outgoing) {
         if (frame.workshop.active) drawWorkshop(frame.level, frame.level.rooms[view.room], frame.workshop);
         drawParticles(frame.particles, view.room);
@@ -956,7 +753,8 @@ void Renderer::drawPreviews(const Workshop& workshop, int width, int height) con
         const bool modeling = workshop.tool == Tool::Model;
         const auto brush = static_cast<Brush>(row);
         const bool goal = !modeling && (brush == Brush::BoxGoal || brush == Brush::PlayerGoal);
-        const Vec3 eye = goal ? Vec3{0.25F, 4, 2} : Vec3{2.4F, 2.45F, 3.8F};
+        const bool flat = !modeling && (goal || brush == Brush::Size);
+        const Vec3 eye = flat ? Vec3{0.25F, 4, 2} : Vec3{2.4F, 2.45F, 3.8F};
         const float half = (goal ? 0.61F : 0.93F) / (row == workshop.previewIndex() ? 1.12F : 1.0F);
         const float span = half * w / h;
         const auto matrix = Mat4::ortho(-span, span, -half, half, 0.1F, 10.0F)
@@ -988,6 +786,18 @@ void Renderer::drawPreviews(const Workshop& workshop, int width, int height) con
                 drawPortalBody(base, {{0.015F, 0.065F, 0.22F}, {0.025F, 0.28F, 0.95F}});
                 draw({{{0, 0.502F, 0}, {0.79F, 1, 0.79F}}, {{0.015F, 0.06F, 0.19F}}, MeshKind::Floor});
                 break;
+            case Brush::Size: {
+                const Material mint{{0.03F, 0.91F, 0.60F}, 32, 0.75F};
+                for (float x : {-1.0F, 1.0F}) {
+                    for (float z : {-1.0F, 1.0F}) {
+                        const auto tile = x == z ? Vec3{0.34F, 0.56F, 0.72F} : Vec3{0.065F, 0.18F, 0.29F};
+                        draw({{{x * 0.26F, -0.04F, z * 0.26F}, {0.48F, 0.18F, 0.48F}}, {tile}});
+                        draw({{{x * 0.44F, 0.08F, z * 0.60F}, {0.44F, 0.12F, 0.12F}}, mint});
+                        draw({{{x * 0.60F, 0.08F, z * 0.38F}, {0.12F, 0.12F, 0.32F}}, mint});
+                    }
+                }
+                break;
+            }
         }
     }
     glDisable(GL_SCISSOR_TEST);
@@ -1026,6 +836,14 @@ void Renderer::render(const Level& level, const Animation& animation, const Part
                       const OrbitCamera& camera, const HudText& hud, const Workshop& workshop,
                       int width, int height) {
     const FrameState previous;
+    for (auto it = customMeshes_.begin(); it != customMeshes_.end();) {
+        if (it->first.expired()) {
+            deleteMesh(it->second);
+            it = customMeshes_.erase(it);
+        } else {
+            ++it;
+        }
+    }
     boundTexture_ = TextureKind::None;
     glUseProgram(program_);
     glUniform1f(uniforms_.opacity, 1);
@@ -1066,6 +884,33 @@ void Renderer::render(const Level& level, const Animation& animation, const Part
         glUniform1i(uniforms_.textured, GL_FALSE);
     }
     drawHud(hud, workshop, width, height);
+}
+
+void Renderer::captureScreenshot(const std::filesystem::path& path, int width, int height) const {
+    if (width <= 0 || height <= 0) throw std::invalid_argument("empty framebuffer");
+    const auto stride = static_cast<std::size_t>(width) * 4;
+    std::vector<std::uint8_t> pixels(stride * height);
+    GLint readTarget, buffer;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readTarget);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &buffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+    constexpr GLenum pack[]{GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
+    GLint previous[4];
+    for (int i = 0; i < 4; ++i) {
+        glGetIntegerv(pack[i], &previous[i]);
+        glPixelStorei(pack[i], i == 0 ? 1 : 0);
+    }
+    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    for (int i = 0; i < 4; ++i) glPixelStorei(pack[i], previous[i]);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, readTarget);
+    if (glGetError() != GL_NO_ERROR) throw std::runtime_error("framebuffer read failed");
+    for (int row = 0; row < height / 2; ++row) {
+        auto* bottom = pixels.data() + row * stride;
+        std::swap_ranges(bottom, bottom + stride, pixels.data() + (height - 1 - row) * stride);
+    }
+    saveRgbaPng(path, width, height, pixels.data());
 }
 
 }

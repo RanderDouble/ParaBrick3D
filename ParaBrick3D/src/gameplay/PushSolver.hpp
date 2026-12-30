@@ -56,7 +56,11 @@ struct Change {
     }
 };
 
-using Turn = std::vector<Change>;
+struct Turn : std::vector<Change> {
+    using vector::vector;
+    // 穿箱后的落点无法反推原始方向，重做时也要随回合保留。
+    Vec direction{};
+};
 
 class PushSolver {
 public:
@@ -71,6 +75,7 @@ public:
     const std::vector<Room>& rooms() const { return rooms_; }
     const std::vector<Entity>& entities() const { return entities_; }
     std::size_t stepCount() const { return history_.size(); }
+    const std::vector<Vec>& moveDirs() const { return moveDirs_; }
 
     bool isWin() const {
         const std::map<int, Spot> noEdits;
@@ -103,6 +108,7 @@ public:
         }
 
         Turn turn;
+        turn.direction = dir;
         for (const auto& [id, to] : edits) {
             if (!(spot(id) == to)) turn.push_back({id, spot(id), to});
         }
@@ -112,15 +118,20 @@ public:
     }
 
     void apply(const Turn& turn, bool forward) {
-        if (forward) history_.push_back(turn);
+        if (forward) {
+            history_.push_back(turn);
+            moveDirs_.push_back(turn.direction);
+        }
         for (const auto& change : turn) {
             entities_.at(change.entity).spot = forward ? change.to : change.from;
         }
         if (!forward) {
             if (!history_.empty() && history_.back() == turn) {
                 history_.pop_back();
+                moveDirs_.pop_back();
             } else {
                 history_.clear();
+                moveDirs_.clear();
             }
         }
     }
@@ -134,6 +145,7 @@ public:
     void reset() {
         entities_ = initialEntities_;
         history_.clear();
+        moveDirs_.clear();
     }
 
 private:
@@ -144,6 +156,7 @@ private:
     std::vector<Entity> initialEntities_;
     std::vector<Entity> entities_;
     std::vector<Turn> history_;
+    std::vector<Vec> moveDirs_;
     bool budgetExceeded_{};
 
     static Vec mirror(Vec dir, bool flip) { return {flip ? -dir.x : dir.x, dir.y}; }

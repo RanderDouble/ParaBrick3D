@@ -131,7 +131,8 @@ void checkPreviews(const HudFont& font, const Workshop& workshop) {
         assert(!count);
         return;
     }
-    assert(count == (workshop.tool == Tool::Level ? 7 : 9));
+    assert(count == (workshop.tool == Tool::Level ? 8 : 9));
+    static_assert(Layout::bottom(8) == 607);
     assert(Layout::top > 96 && Layout::bottom(count) < 680);
     assert(Layout::left >= 0 && Layout::left + Layout::width <= 1024);
     assert(Layout::iconX > Layout::left && Layout::iconX + Layout::iconSize < Layout::labelX);
@@ -179,10 +180,19 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
         if (workshop.active) {
             assert(hud.mode.find("工坊") == 0 && !hud.shortcuts.empty());
             assert(hud.shortcuts == (gamepad ? "L1/R1 切工具   Y 居中   选择键 游玩"
-                                             : "1 建关   2 建模   3 变换   4 材质   5 光源   Tab 游玩"));
+                                             : "1 建关   2 建模   3 变换   4 材质   5 光源   6 存取   Tab 游玩"));
             if (workshop.tool == Tool::Level) {
-                assert(hud.help == (gamepad ? "十字键 移动   X 换画笔   A 放置   B 擦除   开始键 新建空图"
-                                            : "WASD 移动   T 换画笔   空格 放置   Z 擦除   V 新建空图"));
+                const auto& grid = level.solver.room(level.solver.spot(0).room);
+                assert(hud.detail == "尺寸 " + std::to_string(grid.width) + "×" + std::to_string(grid.height)
+                                   + "    光标 " + std::to_string(workshop.cursor.x) + "，" + std::to_string(workshop.cursor.y));
+                if (workshop.brush == Brush::Size) {
+                    assert(hud.mode == "工坊 · 建关 · 尺寸");
+                    assert(hud.help == (gamepad ? "左右 调宽   上下 调高   X 换画笔   开始键 新建空图"
+                                                : "A/D 调宽   W/S 调高   T 换画笔   V 新建空图"));
+                } else {
+                    assert(hud.help == (gamepad ? "十字键 移动   X 换画笔   A 放置   B 擦除   开始键 新建空图"
+                                                : "WASD 移动   T 换画笔   空格 放置   Z 擦除   V 新建空图"));
+                }
             } else if (workshop.tool == Tool::Model) {
                 if (gamepad) {
                     const auto& room = level.rooms.at(level.solver.spot(0).room);
@@ -191,6 +201,9 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
                 } else {
                     assert(hud.help == "WASD 移动   T 换物体   空格 放置   Z 删除   . 选中   V 陈列");
                 }
+            } else if (workshop.tool == Tool::File) {
+                assert(hud.mode == "工坊 · 存取");
+                assert(hud.help == (gamepad ? "上下 选择   X 下一项   A 执行" : "W/S 选择   T 下一项   空格 执行"));
             } else if (workshop.tool != Tool::Light || !workshop.lightPower()) {
                 assert(hud.help.find(gamepad ? "B/A" : "N/M") != std::string_view::npos);
                 assert(hud.help.find("空格") == std::string_view::npos);
@@ -211,8 +224,12 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
             }
         } else {
             assert(hud.shortcuts.empty());
-            assert(hud.help == (gamepad ? "十字键 移动   B 撤销   X 重置   L1/R1 切关   选择键 工坊"
-                                        : "WASD 移动   Z 撤销   R 重置   [ ] 切关   Tab 工坊"));
+            if (gamepad) {
+                assert(hud.help == (hud.solved ? "十字键 移动   B 撤销   X 重置   Y 回放   L1/R1 切关   选择键 工坊"
+                                               : "十字键 移动   B 撤销   X 重置   L1/R1 切关   选择键 工坊"));
+            } else {
+                assert(hud.help == "WASD 移动   Z 撤销   R 重置   [ ] 切关   H 回放   P 截屏   Tab 工坊");
+            }
             checkLine(font, hud.help, 22, 721, 697, 745);
         }
         for (const auto text : {hud.help, hud.shortcuts, hud.banner}) {
@@ -267,6 +284,11 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
     for (const auto name : brushNames) {
         assert(hudText(level, index, levelIds.size(), workshop).mode == std::string("工坊 · 建关 · ") + name);
         check();
+        if (custom && workshop.brush == Brush::Size) {
+            assert(level.resizeRoom(4, 4));
+            workshop.cursor = {12, 10};
+            check();
+        }
         edit(Action::NextItem);
     }
     edit(Action::ModelTool);
@@ -301,6 +323,38 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
             }
         }
         edit(Action::NextItem);
+    }
+    edit(Action::FileTool);
+    using Layout = PreviewLayout;
+    checkGlyphs(font, Layout::title(Tool::File));
+    assert(Layout::bottom(fileActions.size()) < 632);
+    for (std::size_t row = 0; row < fileActions.size(); ++row) {
+        assert(static_cast<std::size_t>(workshop.fileAction) == row);
+        check();
+        const auto label = Layout::label(Tool::File, row);
+        checkGlyphs(font, label);
+        const auto center = Layout::centerY(row);
+        checkLine(font, label, 20, center, center - 25, center + 25);
+        assert(font.measure(label, 20) + 32 <= Layout::width);
+        edit(Action::NextItem);
+    }
+    for (const bool gamepad : {false, true}) {
+        for (const auto* message : {"已保存：exports/custom_level.json", "已读取：exports/custom_level.json",
+                                    "已导入：crystal.obj", "已导出：exports/room_custom_001.obj",
+                                    "已截屏：exports/shot_001.png", "尚无已保存关卡", "暂无步数可回放",
+                                    "回放完成", "回放已停止", "未找到 OBJ 模型", "外部模型 PNG JSON MTL",
+                                    "读取失败，请检查关卡和模型文件", "导入失败，请检查 OBJ 和 MTL 文件",
+                                    "写入失败，请检查目录权限和存储空间", "截屏失败，请检查目录权限和存储空间"}) {
+            const auto hud = hudText(level, index, levelIds.size(), workshop, gamepad, 0, message);
+            assert(hud.toast == message && font.measure(hud.toast, 20) <= 592);
+            checkGlyphs(font, hud.toast);
+            checkLine(font, hud.toast, 20, 652, 634, 670);
+        }
+        const auto replay = hudText(level, index, levelIds.size(), {}, gamepad, 120);
+        assert(replay.banner.empty() && replay.help == "按任意键结束回放");
+        checkGlyphs(font, replay.mode);
+        checkGlyphs(font, replay.help);
+        checkLine(font, replay.help, 22, 721, 697, 745);
     }
 }
 
@@ -571,6 +625,12 @@ int main(int argc, char** argv) {
             checkOrientation(animation.pose(0, to).rotation);
         }
         assert(solver.isWin());
+        const auto finalState = state(solver);
+        auto replay = solver;
+        replay.reset();
+        assert(replay.moveDirs().empty());
+        for (auto direction : solver.moveDirs()) assert(replay.move(0, direction));
+        assert(replay.isWin() && state(replay) == finalState && replay.moveDirs() == solver.moveDirs());
         if (font) checkHud(*font, level, index);
         assert(visited.size() == level.rooms.size());
         assert(pushedRoom == (id != "l01-enter-two-sides"));
@@ -582,6 +642,7 @@ int main(int argc, char** argv) {
             assert(!solver.isWin() && state(solver) == states.back());
             states.pop_back();
             assert(solver.stepCount() == states.size());
+            assert(solver.moveDirs().size() == states.size());
         }
         assert(solver.stepCount() == 0 && !solver.undo());
         std::cout << id << " solved and undone in " << solution.moves.size() << " moves\n";

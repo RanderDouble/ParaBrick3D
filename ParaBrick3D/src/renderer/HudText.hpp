@@ -8,7 +8,7 @@
 namespace parabrick {
 
 struct HudText {
-    std::string progress, title, mode, room, detail;
+    std::string progress, title, mode, room, detail, toast;
     std::string_view help, shortcuts, banner;
     bool solved{};
 
@@ -30,6 +30,7 @@ inline std::string objectName(MeshKind mesh) {
         case MeshKind::Window: return "窗构件";
         case MeshKind::Wall: return "墙构件";
         case MeshKind::Floor: return "地面";
+        case MeshKind::CustomObj: return "外部模型";
     }
     throw std::invalid_argument("invalid mesh kind");
 }
@@ -43,9 +44,11 @@ struct PreviewLayout {
     static constexpr int centerY(int row) { return firstRow + row * rowHeight + rowHeight / 2; }
     static constexpr int bottom(int count) { return firstRow + rowHeight * count + 7; }
     static constexpr std::string_view title(Tool tool) {
+        if (tool == Tool::File) return "文件操作";
         return tool == Tool::Level ? "建关画笔" : "建模物件";
     }
     static std::string label(Tool tool, std::size_t row) {
+        if (tool == Tool::File) return fileActions.at(row);
         return tool == Tool::Level ? brushNames.at(row) : objectName(objectKinds.at(row));
     }
 };
@@ -68,17 +71,27 @@ std::string colorName(const std::array<Palette, N>& palette, Vec3 color) {
 
 inline void workshopHud(HudText& hud, const Workshop& workshop, const Room& room, bool gamepad) {
     hud.shortcuts = gamepad ? "L1/R1 切工具   Y 居中   选择键 游玩"
-                            : "1 建关   2 建模   3 变换   4 材质   5 光源   Tab 游玩";
+                            : "1 建关   2 建模   3 变换   4 材质   5 光源   6 存取   Tab 游玩";
     const auto* selected = workshop.selected(room);
     hud.detail = selected ? objectName(selected->mesh) + " " + std::to_string(workshop.selection + 1)
                            + "/" + std::to_string(room.decorations.size()) : "未选中物体";
     const auto cursor = "光标 " + std::to_string(workshop.cursor.x) + "，" + std::to_string(workshop.cursor.y);
     switch (workshop.tool) {
+        case Tool::File:
+            hud.mode = "工坊 · 存取";
+            hud.detail = cursor + "    " + hud.detail;
+            hud.help = gamepad ? "上下 选择   X 下一项   A 执行" : "W/S 选择   T 下一项   空格 执行";
+            break;
         case Tool::Level:
             hud.mode = "工坊 · 建关 · " + PreviewLayout::label(workshop.tool, workshop.previewIndex());
-            hud.help = gamepad ? "十字键 移动   X 换画笔   A 放置   B 擦除   开始键 新建空图"
-                               : "WASD 移动   T 换画笔   空格 放置   Z 擦除   V 新建空图";
-            hud.detail = cursor;
+            hud.detail = "尺寸 " + std::to_string(room.width) + "×" + std::to_string(room.height) + "    " + cursor;
+            if (workshop.brush == Brush::Size) {
+                hud.help = gamepad ? "左右 调宽   上下 调高   X 换画笔   开始键 新建空图"
+                                   : "A/D 调宽   W/S 调高   T 换画笔   V 新建空图";
+            } else {
+                hud.help = gamepad ? "十字键 移动   X 换画笔   A 放置   B 擦除   开始键 新建空图"
+                                   : "WASD 移动   T 换画笔   空格 放置   Z 擦除   V 新建空图";
+            }
             break;
         case Tool::Model:
             hud.mode = "工坊 · 建模 · " + objectName(objectKinds[workshop.item]);
@@ -141,23 +154,29 @@ inline void workshopHud(HudText& hud, const Workshop& workshop, const Room& room
 }
 
 inline HudText hudText(const Level& level, std::size_t index, std::size_t count,
-                       const Workshop& workshop, bool gamepad = false) {
+                       const Workshop& workshop, bool gamepad = false, std::size_t replaySteps = 0,
+                       std::string toast = {}) {
     const auto digits = [](std::size_t n) { return (n < 10 ? "0" : "") + std::to_string(n); };
     const auto& solver = level.solver;
     const auto& room = level.rooms.at(solver.spot(parabox::PushSolver::playerId).room);
     HudText hud;
-    if (level.id != "custom") hud.progress = "第 " + digits(index + 1) + "/" + digits(count) + " 关";
+    if (index < count && level.id != "custom") hud.progress = "第 " + digits(index + 1) + "/" + digits(count) + " 关";
+    hud.toast = std::move(toast);
     hud.title = level.title;
     hud.room = room.displayName;
     hud.solved = solver.isWin();
-    if (workshop.active) {
+    if (replaySteps) {
+        hud.mode = "回放中 " + std::to_string(solver.stepCount()) + "/" + std::to_string(replaySteps);
+        hud.help = "按任意键结束回放";
+    } else if (workshop.active) {
         workshopHud(hud, workshop, room, gamepad);
     } else {
         hud.mode = "游玩";
         hud.detail = "步数：" + std::to_string(solver.stepCount());
         hud.help = gamepad ? "十字键 移动   B 撤销   X 重置   L1/R1 切关   选择键 工坊"
-                           : "WASD 移动   Z 撤销   R 重置   [ ] 切关   Tab 工坊";
+                           : "WASD 移动   Z 撤销   R 重置   [ ] 切关   H 回放   P 截屏   Tab 工坊";
         if (hud.solved) {
+            if (gamepad) hud.help = "十字键 移动   B 撤销   X 重置   Y 回放   L1/R1 切关   选择键 工坊";
             if (index + 1 == count) {
                 hud.banner = gamepad ? "全部通关！按 A 重玩" : "全部通关！按 空格 重玩";
             } else {
