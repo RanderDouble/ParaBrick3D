@@ -1,0 +1,11 @@
+newmtl Ice
+Kd 0.36 0.95 1.0
+Ns 112
+
+newmtl Sea
+Kd 0.02 0.60 0.82
+Ns 96
+
+newmtl Indigo
+Kd 0.13 0.12 0.72
+Ns 64
