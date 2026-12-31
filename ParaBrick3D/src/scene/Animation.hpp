@@ -48,8 +48,10 @@ public:
     static constexpr float rollDuration = 0.12F;
     static constexpr float bumpDuration = 0.16F;
     std::optional<Passage> passage;
+    float membranePhase{};
 
     void advance(float seconds) {
+        membranePhase = std::fmod(membranePhase + 2.4F * seconds, 6.283185307F);
         for (auto& motion : motions_) motion.elapsed += seconds;
         if (passage) {
             passage->elapsed += seconds;

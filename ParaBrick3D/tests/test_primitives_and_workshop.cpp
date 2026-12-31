@@ -375,12 +375,12 @@ void checkEditing(Level level) {
         assert(objects.back().transform.position.x == 1 && objects.back().transform.position.z == 1);
         edit(Action::NextItem);
     }
-    assert(objects.size() == 9 && workshop.item == 0);
+    assert(objects.size() == objectKinds.size() && workshop.item == 0);
     edit(Action::Undo);
     edit(Action::Reset);
-    assert(objects.size() == 8 && workshop.selection == 7 && solver.stepCount() == 1);
+    assert(objects.size() == 9 && workshop.selection == 8 && solver.stepCount() == 1);
     edit(Action::ButtonA);
-    assert(objects.size() == 9 && workshop.selection == 8);
+    assert(objects.size() == objectKinds.size() && workshop.selection == 9);
     edit(Action::NextObject);
     assert(workshop.selection == 0);
     edit(Action::TransformTool);
@@ -390,7 +390,7 @@ void checkEditing(Level level) {
     edit(Action::Confirm);
     assert(t.position.y == original.y);
     edit(Action::Undo);
-    assert(objects.size() == 9 && t.position.y == original.y);
+    assert(objects.size() == objectKinds.size() && t.position.y == original.y);
     edit(Action::Right);
     edit(Action::Down);
     edit(Action::Raise);
@@ -438,7 +438,7 @@ void checkEditing(Level level) {
     assert(material.emission == 0);
     edit(Action::Raise);
     edit(Action::Undo);
-    assert(objects.size() == 9 && close(material.emission, 0.1F));
+    assert(objects.size() == objectKinds.size() && close(material.emission, 0.1F));
     edit(Action::Lower);
     assert(material.emission == 0);
     for (int i = 0; i < 24; ++i) {
@@ -461,7 +461,7 @@ void checkEditing(Level level) {
         edit(Action::Confirm);
         assert(light->vector.y == before.vector.y);
         edit(Action::Undo);
-        assert(objects.size() == 9 && light->vector.y == before.vector.y);
+        assert(objects.size() == objectKinds.size() && light->vector.y == before.vector.y);
         edit(Action::Raise);
         assert(light->vector.z > before.vector.z && light->vector.x < before.vector.x);
         assert(light->vector.y > before.vector.y);
@@ -477,7 +477,7 @@ void checkEditing(Level level) {
         edit(Action::NextItem);
     }
     edit(Action::ModelTool);
-    for (int i = 0; i < 9; ++i) edit(Action::Undo);
+    for (std::size_t i = 0; i < objectKinds.size(); ++i) edit(Action::Undo);
     assert(objects.empty() && !workshop.selected(room));
     edit(Action::Showcase);
     edit(Action::Showcase);

@@ -94,6 +94,13 @@ struct Mat4 {
         return {{factors.x, 0, 0, 0, 0, factors.y, 0, 0, 0, 0, factors.z, 0, 0, 0, 0, 1}};
     }
 
+    Vec3 transformPoint(Vec3 p) const {
+        const auto component = [&](int row) {
+            return (*this)(row, 0) * p.x + (*this)(row, 1) * p.y + (*this)(row, 2) * p.z + (*this)(row, 3);
+        };
+        return {component(0), component(1), component(2)};
+    }
+
     Mat4 transpose() const {
         Mat4 result;
         for (int column = 0; column < 4; ++column) {

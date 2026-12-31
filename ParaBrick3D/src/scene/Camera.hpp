@@ -1,10 +1,11 @@
 #pragma once
 
 #include "gameplay/PushSolver.hpp"
-#include "math/Math.hpp"
+#include "scene/Nurbs.hpp"
 
 #include <algorithm>
 #include <limits>
+#include <stdexcept>
 
 namespace parabrick {
 
@@ -68,6 +69,47 @@ inline bool wallOccludesFloor(const parabox::Room& grid, parabox::Vec wall, cons
     return false;
 }
 
+inline Mat4 roomMirror(int width) {
+    return Mat4::translate({width - 1.0F, 0, 0}) * Mat4::scale({-1, 1, 1});
+}
+
+struct Bounds {
+    Vec3 low, high;
+
+    void include(Vec3 p) {
+        low = {std::min(low.x, p.x), std::min(low.y, p.y), std::min(low.z, p.z)};
+        high = {std::max(high.x, p.x), std::max(high.y, p.y), std::max(high.z, p.z)};
+    }
+};
+
+inline Bounds roomBounds(const Room& room, const Mat4& space) {
+    const auto center = space.transformPoint({(room.width - 1) * 0.5F, 0, (room.height - 1) * 0.5F});
+    Bounds bounds{center, center};
+    const auto includeBox = [&](const Mat4& model, Vec3 low, Vec3 high) {
+        for (float x : {low.x, high.x}) {
+            for (float y : {low.y, high.y}) {
+                for (float z : {low.z, high.z}) bounds.include(model.transformPoint({x, y, z}));
+            }
+        }
+    };
+    // 角柱伸出墙格，曲面则始终在正权控制网的凸包内。
+    includeBox(space, {-0.72F, -0.42F, -0.72F}, {room.width - 0.28F, room.wallHeight() + 0.02F, room.height - 0.28F});
+    for (const auto& entity : room.decorations) {
+        const auto model = space * entity.transform.matrix();
+        if (entity.mesh == MeshKind::Nurbs) {
+            if (!entity.nurbs) throw std::invalid_argument("missing NURBS surface");
+            for (const auto p : entity.nurbs->controlPoints) bounds.include(model.transformPoint(p));
+        } else {
+            includeBox(model, {-0.5F, -0.5F, -0.5F}, {0.5F, 0.5F, 0.5F});
+        }
+        if (entity.exhibit) {
+            const auto p = entity.transform.position;
+            includeBox(space, {p.x - 0.49F, -0.26F, p.z - 0.49F}, {p.x + 0.49F, -0.1F, p.z + 0.49F});
+        }
+    }
+    return bounds;
+}
+
 class OrbitCamera {
 public:
     OrbitCamera() = default;
@@ -88,6 +130,23 @@ public:
 
     void zoom(float steps) {
         distance_ = std::clamp(distance_ * std::exp(-steps * 0.12F), 1.5F, 100.0F);
+    }
+
+    void constrain(const Room& room, const parabox::Room& grid, bool mirrored) {
+        const auto bounds = roomBounds(room, mirrored ? roomMirror(room.width) : Mat4::identity());
+        target_.x = std::clamp(target_.x, bounds.low.x, bounds.high.x);
+        target_.z = std::clamp(target_.z, bounds.low.z, bounds.high.z);
+        const float rise = back().y * distance_;
+        target_.y = std::clamp(target_.y, std::max(0.0F, 0.35F - rise), bounds.high.y);
+        auto eye = position();
+        if (eye.y > room.wallHeight() + 0.15F) return;
+        if (mirrored) eye.x = room.width - 1 - eye.x;
+        for (const auto cell : grid.walls) {
+            if (std::abs(eye.x - cell.x) <= 0.55F && std::abs(eye.z - cell.y) <= 0.55F) {
+                target_.y = room.wallHeight() + 0.17F - rise;
+                break;
+            }
+        }
     }
 
     void fit(Vec3 minimum, Vec3 maximum, float aspect, float coverage = 0.81F) {

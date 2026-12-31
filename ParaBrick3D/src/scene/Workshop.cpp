@@ -25,8 +25,11 @@ Entity workshopObject(std::size_t index, Vec3 base) {
     if (kind == MeshKind::Door) size = {1, doorHeight, 0.3F};
     if (kind == MeshKind::Window) size = {0.96F, 0.8F, 0.16F};
     if (kind == MeshKind::Wall) size = {1, 0.85F, 0.42F};
+    if (kind == MeshKind::Nurbs) size = {1.25F, 1, 1.25F};
     base.y += size.y * 0.5F;
-    return {{base, size}, {finishes[index % finishes.size()].color, 48}, kind};
+    Entity object{{base, size}, {finishes[index % finishes.size()].color, 48}, kind};
+    if (kind == MeshKind::Nurbs) object.nurbs = std::make_shared<NurbsSurface>();
+    return object;
 }
 
 namespace {
@@ -50,7 +53,8 @@ std::size_t showcase(Room& room) {
     return first;
 }
 
-void transform(Transform& target, TransformMode mode, Vec3 delta) {
+void transform(Entity& entity, TransformMode mode, Vec3 delta, std::size_t point) {
+    auto& target = entity.transform;
     constexpr float angle = 0.261799388F;
     constexpr float turn = 6.283185307F;
     switch (mode) {
@@ -67,6 +71,25 @@ void transform(Transform& target, TransformMode mode, Vec3 delta) {
             target.scale.y = std::max(0.15F, target.scale.y + delta.y * 0.1F);
             target.scale.z = std::max(0.15F, target.scale.z + delta.z * 0.1F);
             break;
+        case TransformMode::ControlPoint: {
+            // 法线矩阵的转置就是线性部分的逆，保持拉动方向和步长与世界坐标一致。
+            const auto inverse = target.matrix().normalMatrix();
+            const auto local = [&](int i) {
+                return dot({inverse[i], inverse[i + 1], inverse[i + 2]}, delta);
+            };
+            auto surface = std::make_shared<NurbsSurface>(*entity.nurbs);
+            auto& p = surface->controlPoints[point];
+            p = p + Vec3{local(0), local(3), local(6)} * 0.1F;
+            entity.nurbs = std::move(surface);
+            break;
+        }
+        case TransformMode::Weight: {
+            auto surface = std::make_shared<NurbsSurface>(*entity.nurbs);
+            auto& weight = surface->weights[point];
+            weight = std::clamp(weight + 0.2F * delta.y, NurbsSurface::minWeight, NurbsSurface::maxWeight);
+            entity.nurbs = std::move(surface);
+            break;
+        }
     }
 }
 
@@ -88,10 +111,17 @@ const Entity* Workshop::selected(const Room& room) const {
     return selection < room.decorations.size() ? &room.decorations[selection] : nullptr;
 }
 
+void Workshop::select(const Room& room, std::size_t index) {
+    selection = index;
+    controlPoint = 5;
+    const auto* object = selected(room);
+    if (!object || object->mesh != MeshKind::Nurbs) transformMode = TransformMode::Move;
+}
+
 void Workshop::enterRoom(const Level& level) {
     const int id = level.solver.spot(parabox::PushSolver::playerId).room;
     const auto& room = level.rooms.at(id);
-    selection = 0;
+    select(room, 0);
     cursor = {room.width / 2, room.height / 2};
 }
 
@@ -127,15 +157,19 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
         case Action::Showcase:
             if (tool == Tool::Level) return EditResult::NewLevel;
             if (tool == Tool::Model && (action == Action::Showcase || objects.empty())) {
-                selection = showcase(room);
+                select(room, showcase(room));
                 return EditResult::Showcase;
             }
             if (action == Action::Showcase) return EditResult::None;
             if (tool == Tool::Light) return EditResult::ResetCamera;
             [[fallthrough]];
         case Action::NextObject:
+            if (tool == Tool::Transform && transformMode == TransformMode::ControlPoint) {
+                controlPoint = cycle(controlPoint, 1, 16);
+                return EditResult::None;
+            }
             if (tool != Tool::Level && tool != Tool::Light && tool != Tool::File && !objects.empty()) {
-                selection = cycle(selection, 1, objects.size());
+                select(room, cycle(selection, 1, objects.size()));
             }
             return EditResult::None;
         case Action::ButtonX:
@@ -145,9 +179,12 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
                     brush = static_cast<Brush>(cycle(static_cast<std::size_t>(brush), 1, brushNames.size()));
                     break;
                 case Tool::Model: item = cycle(item, 1, objectKinds.size()); break;
-                case Tool::Transform:
-                    transformMode = static_cast<TransformMode>(cycle(static_cast<std::size_t>(transformMode), 1, 3));
+                case Tool::Transform: {
+                    const auto* object = selected(room);
+                    const auto count = object && object->mesh == MeshKind::Nurbs ? 5 : 3;
+                    transformMode = static_cast<TransformMode>(cycle(static_cast<std::size_t>(transformMode), 1, count));
                     break;
+                }
                 case Tool::Material:
                     if (selected(room)) {
                         auto& texture = objects[selection].material.texture;
@@ -192,10 +229,10 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
             }
         } else if (place) {
             objects.push_back(workshopObject(item, cursorPosition(level)));
-            selection = objects.size() - 1;
+            select(room, objects.size() - 1);
         } else if (erase && selected(room)) {
             objects.erase(objects.begin() + selection);
-            if (selection && selection == objects.size()) --selection;
+            select(room, selection && selection == objects.size() ? selection - 1 : selection);
         }
         return EditResult::None;
     }
@@ -214,13 +251,22 @@ EditResult Workshop::edit(Level& level, Action action, float yaw) {
     } else if (selected(room)) {
         auto& entity = objects[selection];
         if (tool == Tool::Transform) {
-            if (transformMode == TransformMode::Scale) {
+            if (transformMode == TransformMode::Weight && !height) {
+                const int row = (static_cast<int>(controlPoint / 4) + vertical + 4) % 4;
+                const int col = (static_cast<int>(controlPoint % 4) + horizontal + 4) % 4;
+                controlPoint = row * 4 + col;
+                return EditResult::None;
+            }
+            if (transformMode == TransformMode::ControlPoint) {
+                delta = Mat4::rotate({0, 1, 0}, yaw).transformPoint({float(horizontal), delta.y, float(vertical)});
+                if (player.flip) delta.x = -delta.x;
+            } else if (transformMode == TransformMode::Scale) {
                 // 视角决定缩放轴，向右、向上始终放大。
                 const int amount = horizontal - vertical;
                 delta.x = std::abs(direction.x) * amount;
                 delta.z = std::abs(direction.y) * amount;
             }
-            transform(entity.transform, transformMode, delta);
+            transform(entity, transformMode, delta, controlPoint);
         } else {
             auto& material = entity.material;
             if (horizontal) changeColor(material.color, finishes, horizontal);

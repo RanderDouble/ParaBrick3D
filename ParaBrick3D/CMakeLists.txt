@@ -50,6 +50,7 @@ endif()
 
 add_library(parabrick_levels
     src/gameplay/LevelLoader.cpp
+    src/scene/Nurbs.cpp
     src/scene/ObjIO.cpp
     src/scene/Particles.cpp
     src/scene/Workshop.cpp
@@ -89,9 +90,12 @@ add_test(NAME particles_and_colors COMMAND test_particles)
 add_executable(test_io_and_replay tests/test_io_and_replay.cpp)
 target_link_libraries(test_io_and_replay PRIVATE parabrick_levels)
 add_test(NAME io_and_replay COMMAND test_io_and_replay)
+add_executable(test_nurbs_and_shadows tests/test_nurbs_and_shadows.cpp)
+target_link_libraries(test_nurbs_and_shadows PRIVATE parabrick_levels)
+add_test(NAME nurbs_and_shadows COMMAND test_nurbs_and_shadows)
 
 foreach(target IN ITEMS parabrick3d parabrick3d_tests parabrick_levels level_tests parabrick_font
-                        test_primitives_and_workshop test_particles test_io_and_replay)
+                        test_primitives_and_workshop test_particles test_io_and_replay test_nurbs_and_shadows)
     target_include_directories(${target} PRIVATE src)
     target_compile_options(${target} PRIVATE -Wall -Wextra)
 endforeach()

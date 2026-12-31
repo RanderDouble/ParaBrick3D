@@ -46,16 +46,22 @@ class RoomGeometry {
 protected:
     ~RoomGeometry() = default;
     enum class Surface { Plain, Wall, Player };
+    enum class BoardPass { Main, Miniature, Shadow };
+    struct Opening {
+        Mat4 model;
+        Vec3 color;
+    };
 
     void draw(const Entity& entity, const Mat4& parent = Mat4::identity(), Surface surface = Surface::Plain) const;
     std::vector<Entity> drawBoard(const Level& level, int index, RoomColors colors, float win,
-                                  bool miniature, const WallProjection* projection) const;
-    void drawDecorations(const Room& room) const;
+                                  BoardPass pass, const WallProjection* projection,
+                                  std::vector<Opening>* openings = nullptr) const;
+    void drawDecorations(const Level& level, int index, const WallProjection* projection = nullptr) const;
     void drawGoal(Vec3 center, bool player, Vec3 base, float win, bool miniature) const;
     void drawPlayer(const Mat4& model) const;
     void drawCrate(const Mat4& model) const;
     void drawPortalBody(const Mat4& model, RoomColors colors, const parabox::Room* grid = nullptr,
-                        bool flip = false) const;
+                        bool flip = false, std::vector<Opening>* openings = nullptr) const;
     void drawPortalTop(const Mat4& model, RoomColors colors) const;
 
 private:

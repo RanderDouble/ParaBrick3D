@@ -79,15 +79,16 @@ void Renderer::drawHud(const HudText& text, const Workshop& workshop, int width,
     const auto count = files ? fileActions.size() : workshop.previewCount();
     const auto selected = files ? static_cast<std::size_t>(workshop.fileAction) : workshop.previewIndex();
     if (count) {
+        const int half = Layout::halfRow(count);
         hud.rect(Layout::left, Layout::top, Layout::width, Layout::bottom(count) - Layout::top, panel);
         for (std::size_t row = 0; row < count; ++row) {
             const bool active = row == selected;
-            const auto y = Layout::centerY(row);
-            hud.rect(Layout::left + 6, y - 27, Layout::width - 12, 54,
+            const auto y = Layout::centerY(row, count);
+            hud.rect(Layout::left + 6, y - half, Layout::width - 12, 2 * half,
                      active ? mint : Color{0.25F, 0.35F, 0.46F, 0.52F});
             const int border = active ? 2 : 1;
-            hud.rect(Layout::left + 6 + border, y - 27 + border, Layout::width - 12 - 2 * border,
-                     54 - 2 * border, active ? Color{0.07F, 0.27F, 0.30F} : Color{0.10F, 0.16F, 0.24F});
+            hud.rect(Layout::left + 6 + border, y - half + border, Layout::width - 12 - 2 * border,
+                     2 * (half - border), active ? Color{0.07F, 0.27F, 0.30F} : Color{0.10F, 0.16F, 0.24F});
         }
         flush();
         if (!files) drawPreviews(workshop, width, height);
@@ -96,7 +97,7 @@ void Renderer::drawHud(const HudText& text, const Workshop& workshop, int width,
             const auto label = Layout::label(workshop.tool, row);
             const int x = files ? Layout::left + (Layout::width - font_.measure(label, Layout::fontSize)) / 2
                                 : Layout::labelX;
-            hud.text(x, Layout::centerY(row), label, Layout::fontSize, row == selected ? white : muted);
+            hud.text(x, Layout::centerY(row, count), label, Layout::fontSize, row == selected ? white : muted);
         }
     }
 

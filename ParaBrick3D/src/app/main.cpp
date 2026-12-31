@@ -20,6 +20,7 @@ using parabox::PushSolver;
 using parabox::Vec;
 namespace fs = std::filesystem;
 constexpr std::string_view firstSolution = "DSSDSDWWWWSAWDDWDDSSASSAAASS";
+constexpr std::string_view gallerySolution = "DDSDWWWWWDW";
 
 Level readLevel(const fs::path& assets, std::size_t index) {
     return loadLevel(assets / "levels" / (std::string(levelIds.at(index)) + ".json"));
@@ -54,6 +55,7 @@ std::string_view smokePath(std::string_view id) {
     if (id == "l17-flip-first") return "DSSDDA";
     if (id == "l19-flip-elbows") return "ASAADSSSSAWDDD";
     if (id == "l20-flip-ref-basket") return "SSW";
+    if (id == "l21-gallery") return gallerySolution;
     return {};
 }
 
@@ -63,16 +65,17 @@ void headlessSmoke(const fs::path& assets) {
         auto level = readLevel(assets, i);
         auto& solver = level.solver;
         if (solver.isWin()) throw std::runtime_error(level.id + " starts solved");
-        if (i != 0) continue;
+        if (i != 0 && level.id != "l21-gallery") continue;
+        const auto solution = i == 0 ? firstSolution : gallerySolution;
         const auto initial = solver.entities();
         const int start = solver.spot(PushSolver::playerId).room;
         bool entered = false;
-        for (const char key : firstSolution) {
+        for (const char key : solution) {
             if (!solver.move(PushSolver::playerId, smokeDirection(key))) throw std::runtime_error("blocked smoke move");
             entered |= solver.spot(PushSolver::playerId).room != start;
         }
         if (!entered || !solver.isWin()) throw std::runtime_error("failed to solve " + level.id);
-        for (std::size_t step = firstSolution.size(); step > 0; --step) {
+        for (std::size_t step = solution.size(); step > 0; --step) {
             if (!solver.undo() || solver.stepCount() != step - 1 || solver.isWin()) {
                 throw std::runtime_error("failed to undo " + level.id);
             }
@@ -84,7 +87,7 @@ void headlessSmoke(const fs::path& assets) {
         }
     }
     std::cout << "Headless smoke passed: loaded " << levelIds.size() << " levels and "
-              << font.width << "x" << font.height << " font, entered a room, pushed, solved and undid\n";
+              << font.width << "x" << font.height << " font, solved and undid first level and gallery\n";
 }
 
 class Simulator {
@@ -204,7 +207,7 @@ private:
         for (const auto& vertex : object.geometry->vertices) halfHeight = std::max(halfHeight, vertex.position.y);
         object.transform.position = workshop_.cursorPosition(level_) + Vec3{0, halfHeight, 0};
         objects.push_back(std::move(object));
-        workshop_.selection = objects.size() - 1;
+        workshop_.select(level_.rooms.at(currentRoom()), objects.size() - 1);
         fitCamera();
         notify("已导入：" + file.filename().string());
     }
@@ -252,6 +255,8 @@ private:
     }
 
     void renderFrame(Renderer& renderer, int width, int height) {
+        const auto player = level_.solver.spot(PushSolver::playerId);
+        camera_.constrain(level_.rooms.at(player.room), level_.solver.room(player.room), player.flip);
         renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
         if (!screenshot_) return;
         screenshot_ = false;
@@ -322,13 +327,31 @@ private:
                 || state(GL_BLEND_SRC_RGB) != GL_ONE || state(GL_BLEND_DST_RGB) != GL_ZERO
                 || state(GL_BLEND_SRC_ALPHA) != GL_ONE || state(GL_BLEND_DST_ALPHA) != GL_ZERO
                 || state(GL_DEPTH_WRITEMASK) != GL_TRUE || glIsEnabled(GL_SCISSOR_TEST) != GL_FALSE
-                || !glIsEnabled(GL_DEPTH_TEST) || !glIsEnabled(GL_CULL_FACE) || glIsEnabled(GL_BLEND)) {
+                || !glIsEnabled(GL_DEPTH_TEST) || !glIsEnabled(GL_CULL_FACE) || glIsEnabled(GL_BLEND)
+                || glIsEnabled(GL_POLYGON_OFFSET_FILL)) {
                 throw std::runtime_error("GLES state not restored after " + level_.id);
             }
             const GLenum error = glGetError();
             if (error != GL_NO_ERROR) {
                 throw std::runtime_error(level_.id + ": GLES error " + std::to_string(error));
             }
+        };
+        const auto pixels = [&] {
+            renderFrame(renderer, width, height);
+            std::vector<GLubyte> image(width * height * 4);
+            glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, image.data());
+            if (glGetError() != GL_NO_ERROR) throw std::runtime_error("GLES readback failed at " + hud_.mode);
+            return image;
+        };
+        const auto changedPixels = [&](const auto& a, const auto& b) {
+            int changed = 0;
+            for (int y = height / 4; y < 3 * height / 4; ++y) {
+                for (int x = width / 4; x < 3 * width / 4; ++x) {
+                    const auto i = (y * width + x) * 4;
+                    if (std::abs(a[i + 1] - b[i + 1]) > 5) ++changed;
+                }
+            }
+            return changed;
         };
         const auto start = index_;
         for (std::size_t i = 0; i < levelIds.size(); ++i) {
@@ -379,6 +402,19 @@ private:
                 advance(half);
                 drawFrame();
             }
+            if (level_.id == "l21-gallery") {
+                if (level_.rooms.at(currentRoom()).name != "sanctum" || !hud_.solved
+                    || particles_.victory() <= 0 || particles_.size() < 20) {
+                    throw std::runtime_error("missing gallery passage or victory effect");
+                }
+                // 秘境里没有嵌套箱。固定粒子和玩家，只推进出口幕布的波动相位。
+                const auto beforeWave = pixels();
+                animation_.advance(0.55F);
+                const int ripples = changedPixels(beforeWave, pixels());
+                if (ripples < 400) throw std::runtime_error("sanctum exit curtain missing");
+                std::cout << "Verified gallery, sanctum and victory particles, exit ripples changed "
+                          << ripples << " pixels\n";
+            }
             std::cout << "Rendered " << level_.id << " at " << width << "x" << height
                       << " (" << path.size() << " moves)\n";
             if (i + 1 < levelIds.size()) handle(Action::NextLevel);
@@ -386,21 +422,17 @@ private:
 
         changeLevel(0);
         updateHud();
-        const auto pixels = [&] {
-            renderer.render(level_, animation_, particles_, camera_, hud_, workshop_, width, height);
-            std::vector<GLubyte> image(width * height * 4);
-            glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, image.data());
-            return image;
-        };
         const auto checkPreviews = [&](int count) {
             if (static_cast<int>(workshop_.previewCount()) != count) throw std::runtime_error("wrong palette size");
             const auto image = pixels();
             using Layout = PreviewLayout;
+            if (Layout::bottom(count) > 665) throw std::runtime_error("palette overlaps HUD");
+            const int size = Layout::iconSize(count);
             for (int i = 0; i < count; ++i) {
                 int lit = 0;
-                const int center = Layout::centerY(i);
-                for (int y = center - 22; y < center + 22; ++y) {
-                    for (int x = Layout::iconX + 3; x < Layout::iconX + Layout::iconSize - 3; ++x) {
+                const int center = Layout::centerY(i, count);
+                for (int y = center - size / 2 + 3; y < center + size / 2 - 3; ++y) {
+                    for (int x = Layout::iconX + 3; x < Layout::iconX + size - 3; ++x) {
                         const int offset = ((height - 1 - y * height / 768) * width + x * width / 1024) * 4;
                         if (std::max({image[offset], image[offset + 1], image[offset + 2]}) > 110) ++lit;
                     }
@@ -427,21 +459,75 @@ private:
         }
         handle(Action::ResetCamera);
 
-        // 以调用方自己的纹理占用三个单元，再从第四个单元进入渲染。
-        GLuint bindings[3];
-        glGenTextures(3, bindings);
-        for (int i = 0; i < 3; ++i) {
+        // 以始终受光的中间地砖作参照，比较左右对称的两束斜光。
+        const auto sample = [&](const std::vector<GLubyte>& image, Vec3 point) {
+            const auto matrix = camera_.projection(float(width) / height) * camera_.view();
+            const auto p = matrix.transformPoint(point);
+            const float w = matrix(3, 0) * point.x + matrix(3, 1) * point.y + matrix(3, 2) * point.z + matrix(3, 3);
+            const int x = int((p.x / w + 1) * width * 0.5F);
+            const int y = int((p.y / w + 1) * height * 0.5F);
+            Vec3 sum{};
+            for (int dy = -2; dy <= 2; ++dy) {
+                for (int dx = -2; dx <= 2; ++dx) {
+                    const auto i = ((y + dy) * width + x + dx) * 4;
+                    sum = sum + Vec3{float(image.at(i)), float(image.at(i + 1)), float(image.at(i + 2))};
+                }
+            }
+            return sum * 0.04F;
+        };
+        const Vec3 east{4.72F, 0, 3.8F}, west{3.28F, 0, 3.8F}, lit{3, 0, 3.8F}, entrance{5, 0.55F, 1.65F};
+        const auto initial = pixels();
+        const auto glow = sample(initial, entrance);
+        animation_.advance(0.55F);
+        const auto ripple = sample(pixels(), entrance);
+        press(SDLK_TAB);
+        press(SDLK_5);
+        const auto recess = sample(pixels(), entrance);
+        const auto originalSun = level_.rooms[0].directional.vector;
+        press(SDLK_t);
+        press(SDLK_t);
+        for (int i = 0; i < 8; ++i) press(SDLK_d);
+        press(SDLK_TAB);
+        const auto rotated = pixels();
+        const float leftContrast = sample(initial, lit).x - sample(initial, east).x;
+        const float rightContrast = sample(rotated, lit).x - sample(rotated, west).x;
+        const float darkening = sample(initial, west).x - sample(rotated, west).x;
+        std::cout << "Crate shadow contrast before/after rotating sun: " << leftContrast << " / " << rightContrast
+                  << "; west side darkening: " << darkening
+                  << "; portal green before/ripple/recess: " << glow.y << " / " << ripple.y << " / " << recess.y << '\n';
+        if (leftContrast < 32 || rightContrast < 32 || darkening < 32
+            || std::abs(sample(initial, lit).x - sample(rotated, lit).x) > 8) {
+            throw std::runtime_error("directional shadow failed to move");
+        }
+        if (glow.y < recess.y + 60 || glow.y >= 240 || std::abs(ripple.y - glow.y) < 8) {
+            throw std::runtime_error("translucent portal ripple missing");
+        }
+        level_.rooms[0].directional.vector = originalSun;
+        workshop_ = {};
+        workshop_.enterRoom(level_);
+        updateHud();
+
+        GLuint bindings[4], samplers[4];
+        glGenTextures(4, bindings);
+        glGenSamplers(4, samplers);
+        for (int i = 0; i < 4; ++i) {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D, bindings[i]);
+            glBindSampler(i, samplers[i]);
         }
-        glActiveTexture(GL_TEXTURE3);
+        glEnable(GL_POLYGON_OFFSET_FILL);
+        glPolygonOffset(2.75F, -3.25F);
+        glDepthFunc(GL_GEQUAL);
+        glClearDepthf(0.25F);
         glCullFace(GL_FRONT);
         glBlendEquationSeparate(GL_FUNC_REVERSE_SUBTRACT, GL_FUNC_SUBTRACT);
         glDepthMask(GL_FALSE);
         glEnable(GL_BLEND);
         const auto before = pixels();
+        const auto phase = animation_.membranePhase;
         advance(0.31F);
         advance(0.32F);
+        animation_.membranePhase = phase;
         const auto after = pixels();
         GLboolean depthWrite;
         glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
@@ -452,7 +538,7 @@ private:
         handle(Action::RightShoulder);
         glEnable(GL_SCISSOR_TEST);
         glScissor(7, 9, 23, 31);
-        checkPreviews(9);
+        checkPreviews(10);
         GLint box[4]{};
         glGetIntegerv(GL_SCISSOR_BOX, box);
         if (!glIsEnabled(GL_SCISSOR_TEST) || box[0] != 7 || box[1] != 9 || box[2] != 23 || box[3] != 31) {
@@ -465,19 +551,33 @@ private:
             || state(GL_BLEND_EQUATION_ALPHA) != GL_FUNC_SUBTRACT) {
             throw std::runtime_error("caller texture unit, culling or blend equations lost");
         }
-        for (int i = 0; i < 3; ++i) {
+        GLfloat factor{}, units{}, clearDepth{};
+        glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &factor);
+        glGetFloatv(GL_POLYGON_OFFSET_UNITS, &units);
+        glGetFloatv(GL_DEPTH_CLEAR_VALUE, &clearDepth);
+        if (!glIsEnabled(GL_POLYGON_OFFSET_FILL) || factor != 2.75F || units != -3.25F
+            || state(GL_DEPTH_FUNC) != GL_GEQUAL || clearDepth != 0.25F) {
+            throw std::runtime_error("caller polygon offset or depth state lost");
+        }
+        for (int i = 0; i < 4; ++i) {
             glActiveTexture(GL_TEXTURE0 + i);
-            if (static_cast<GLuint>(state(GL_TEXTURE_BINDING_2D)) != bindings[i]) {
+            if (static_cast<GLuint>(state(GL_TEXTURE_BINDING_2D)) != bindings[i]
+                || static_cast<GLuint>(state(GL_SAMPLER_BINDING)) != samplers[i]) {
                 throw std::runtime_error("caller texture binding lost on unit " + std::to_string(i));
             }
         }
-        glDeleteTextures(3, bindings);
+        glDeleteSamplers(4, samplers);
+        glDeleteTextures(4, bindings);
+        glDisable(GL_POLYGON_OFFSET_FILL);
+        glPolygonOffset(0, 0);
+        glDepthFunc(GL_LESS);
+        glClearDepthf(1);
         glActiveTexture(GL_TEXTURE0);
         glCullFace(GL_BACK);
         glBlendEquation(GL_FUNC_ADD);
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
-        std::cout << "Verified ghost wall seams, translucent faces and texture units 0/1/2/3\n";
+        std::cout << "Verified ghost wall seams, translucent faces, texture units 0/1/2/3, samplers and polygon offset\n";
         drawFrame();
         handle(Action::Right);
         handle(Action::Undo);
@@ -610,9 +710,18 @@ private:
         std::cout << "Rendered workshop: six primitives, door, window, wall, axes, materials and both lights\n";
 
         handle(Action::LeftShoulder);
-        if (index_ != levelIds.size() - 1) throw std::runtime_error("L1 did not wrap to the last level");
+        if (level_.id != "l21-gallery") throw std::runtime_error("L1 did not wrap to the gallery");
+        press(SDLK_TAB);
+        press(SDLK_3);
+        for (int i = 0; i < 3; ++i) press(SDLK_t);
+        if (!workshop_.editingSurface()) throw std::runtime_error("gallery control net missing");
+        drawFrame();
+        press(SDLK_TAB);
         handle(Action::RightShoulder);
         if (index_ != 0) throw std::runtime_error("R1 did not wrap to the first level");
+        press(SDLK_LEFTBRACKET);
+        if (level_.id != "l21-gallery") throw std::runtime_error("[ did not wrap to the gallery");
+        press(SDLK_RIGHTBRACKET);
         handle(Action::ToggleMode);
         handle(Action::LevelTool);
         handle(Action::ButtonA);
@@ -689,7 +798,7 @@ private:
             throw std::runtime_error("V did not replace the custom map");
         }
         drawFrame();
-        std::cout << "Verified all 17 workshop previews, room resizing, camera fit, scissor restoration, "
+        std::cout << "Verified all 18 workshop previews, room resizing, camera fit, scissor restoration, "
                      "keyboard and gamepad HUDs, gamepad switching and custom playtest\n";
 
         handle(Action::LeftShoulder);
@@ -778,6 +887,61 @@ private:
         advance(2.6F);
         if (!hud_.toast.empty()) throw std::runtime_error("toast did not expire");
         drawFrame();
+
+        press(SDLK_2);
+        for (std::size_t n = 0; n < objectKinds.size() && workshop_.item != 9; ++n) press(SDLK_t);
+        press(SDLK_a);
+        press(SDLK_a);
+        press(SDLK_SPACE);
+        const auto& patch = level_.rooms.at(currentRoom()).decorations.back();
+        if (!patch.nurbs || patch.mesh != MeshKind::Nurbs) throw std::runtime_error("NURBS placement failed");
+        const auto center = patch.transform.position;
+        camera_ = OrbitCamera{0.35F, 0.76F};
+        camera_.fit(center - Vec3{1.7F, 1, 1.7F}, center + Vec3{1.7F, 1, 1.7F}, float(width) / height);
+        checkPreviews(10);
+        // 单独比较无控制网、坐标轴及提示文字的场景区域，排除选中标记造成的差异。
+        const auto surfacePixels = [&] {
+            press(SDLK_6);
+            auto image = pixels();
+            press(SDLK_3);
+            return image;
+        };
+        const auto baseSurface = surfacePixels();
+        for (int i = 0; i < 3; ++i) press(SDLK_t);
+        if (workshop_.transformMode != TransformMode::ControlPoint) throw std::runtime_error("control point mode missing");
+        press(SDLK_PERIOD);
+        for (int i = 0; i < 5; ++i) press(SDLK_m);
+        press(SDLK_d);
+        const auto controls = pixels();
+        const auto movedSurface = surfacePixels();
+        handle(Action::ButtonX);
+        if (workshop_.transformMode != TransformMode::Weight) throw std::runtime_error("weight mode missing");
+        for (int i = 0; i < 5; ++i) handle(Action::ButtonA);
+        hud_ = hudText(level_, index_, levelIds.size(), workshop_, true);
+        const auto weights = pixels();
+        const auto weightedSurface = surfacePixels();
+        if (changedPixels(controls, movedSurface) < 100 || changedPixels(weights, weightedSurface) < 100) {
+            throw std::runtime_error("NURBS control net missing");
+        }
+        const int moved = changedPixels(baseSurface, movedSurface);
+        const int weighted = changedPixels(movedSurface, weightedSurface);
+        if (moved < 50 || weighted < 50) throw std::runtime_error("NURBS edit did not affect surface pixels");
+        press(SDLK_6);
+        selectFile(FileAction::SaveLevel);
+        press(SDLK_SPACE);
+        selectFile(FileAction::ExportObj);
+        handle(Action::ButtonA);
+        const auto saved = loadSavedLevel(exports_ / "custom_level.json");
+        const auto& restored = saved.rooms.at(currentRoom()).decorations.back();
+        const auto exported = ObjIO::loadObj(exports_ / "room_custom_002.obj");
+        if (!restored.nurbs || restored.nurbs->weights != patch.nurbs->weights
+            || restored.nurbs->controlPoints[6].y != patch.nurbs->controlPoints[6].y
+            || exported.parts.back().count != tessellateNurbs(*patch.nurbs).size()) {
+            throw std::runtime_error("workshop NURBS save or export failed");
+        }
+        std::cout << "NURBS control point/weight changed " << moved << " / " << weighted
+                  << " scene pixels; saved JSON and exported " << exported.parts.back().count / 3 << " triangles\n";
+        drawFrame();
     }
 
     int currentRoom() const { return level_.solver.spot(PushSolver::playerId).room; }
@@ -801,28 +965,17 @@ private:
     void fitCamera() {
         const auto& room = level_.rooms.at(currentRoom());
         constexpr float aspect = static_cast<float>(Window::width) / Window::height;
-        Vec3 low{-0.54F, -0.33F, -0.54F}, high{room.width - 0.46F, room.wallHeight(), room.height - 0.46F};
-        const auto include = [&](Vec3 p) {
-            if (level_.solver.spot(PushSolver::playerId).flip) p.x = room.width - 1 - p.x;
-            low = {std::min(low.x, p.x), std::min(low.y, p.y), std::min(low.z, p.z)};
-            high = {std::max(high.x, p.x), std::max(high.y, p.y), std::max(high.z, p.z)};
-        };
-        for (const auto& entity : room.decorations) {
-            const auto m = entity.transform.matrix();
-            const auto extent = [&](int row) {
-                return (std::abs(m(row, 0)) + std::abs(m(row, 1)) + std::abs(m(row, 2))) * 0.5F;
-            };
-            const Vec3 half{extent(0), extent(1), extent(2)};
-            include(entity.transform.position - half);
-            include(entity.transform.position + half);
-        }
+        const auto mirrored = level_.solver.spot(PushSolver::playerId).flip;
+        const auto space = mirrored ? roomMirror(room.width) : Mat4::identity();
+        auto bounds = roomBounds(room, space);
         const bool lighting = workshop_.active && workshop_.tool == Tool::Light;
         if (lighting) {
-            include(room.point.vector - Vec3{0.17F, 0.17F, 0.17F});
-            include(room.point.vector + Vec3{1.04F, 1.04F, 1.04F});
+            bounds.include(space.transformPoint(room.point.vector - Vec3{0.17F, 0.17F, 0.17F}));
+            bounds.include(space.transformPoint(room.point.vector + Vec3{1.04F, 1.04F, 1.04F}));
         }
-        // 为环绕时更接近镜头的对角留出 HUD 边距。
-        camera_.fit(low, high, aspect, 0.66F);
+        // 主展厅两翼的展台拉宽了包围盒，默认视角下可以多占些横向空间。
+        const bool gallery = room.name == "gallery" && std::abs(std::sin(camera_.yaw())) < 0.5F;
+        camera_.fit(bounds.low, bounds.high, aspect, gallery ? 0.82F : 0.66F);
     }
 
     void updateHud() {

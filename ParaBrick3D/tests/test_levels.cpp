@@ -33,7 +33,7 @@ struct Solution {
 };
 
 // 用 PushSolver 广度优先求解，按屏幕方向回放。跨房搬运区分普通货箱和可进入的箱子。
-constexpr std::array<Solution, 20> solutions{{
+constexpr std::array<Solution, 21> solutions{{
     // 关卡 ID                     进、出、同房穿越、镜像、货箱跨房、嵌套箱跨房
     {"l01-enter-two-sides",       2, 2, 0, 0, 1, 0,
      "DSSDSDWWWWSAWDDWDDSSASSAAASS"},
@@ -77,6 +77,7 @@ constexpr std::array<Solution, 20> solutions{{
     {"l20-flip-ref-basket",       2, 4, 1, 5, 0, 2,
      "SSWAWWDWDSSSSAWDWASAWDDWAAADDWASSASDDSDWWWWWSSSSSSDWAAAASAAW"
      "DWDDSSSSSSSWWWWWWAWASASDWDDSADSSSSSWWWWWAAWASSDDDDS"},
+    {"l21-gallery",               1, 0, 0, 0, 1, 0, "DDSDWWWWWDW"},
 }};
 static_assert(solutions.size() == levelIds.size());
 
@@ -131,11 +132,12 @@ void checkPreviews(const HudFont& font, const Workshop& workshop) {
         assert(!count);
         return;
     }
-    assert(count == (workshop.tool == Tool::Level ? 8 : 9));
+    assert(count == (workshop.tool == Tool::Level ? 8 : 10));
     static_assert(Layout::bottom(8) == 607);
+    static_assert(Layout::bottom(10) <= 665);
     assert(Layout::top > 96 && Layout::bottom(count) < 680);
     assert(Layout::left >= 0 && Layout::left + Layout::width <= 1024);
-    assert(Layout::iconX > Layout::left && Layout::iconX + Layout::iconSize < Layout::labelX);
+    assert(Layout::iconX > Layout::left && Layout::iconX + Layout::iconSize(count) < Layout::labelX);
     const auto title = Layout::title(workshop.tool);
     checkGlyphs(font, title);
     checkLine(font, title, Layout::fontSize, Layout::top + 21, Layout::top, Layout::firstRow);
@@ -143,20 +145,22 @@ void checkPreviews(const HudFont& font, const Workshop& workshop) {
     int lastBottom = Layout::firstRow;
     for (int row = 0; row < count; ++row) {
         const auto label = Layout::label(workshop.tool, row);
-        const int center = Layout::centerY(row);
-        assert(center - 27 >= lastBottom && center + 27 < Layout::bottom(count));
-        assert(Layout::iconSize <= 50);
+        const int center = Layout::centerY(row, count);
+        const int half = Layout::halfRow(count);
+        assert(center - half >= lastBottom && center + half < Layout::bottom(count));
+        assert(Layout::iconSize(count) <= 50);
         checkGlyphs(font, label);
-        checkLine(font, label, Layout::fontSize, center, center - 25, center + 25);
+        checkLine(font, label, Layout::fontSize, center, center - half + 2, center + half - 2);
         assert(Layout::labelX + font.measure(label, Layout::fontSize) < Layout::left + Layout::width - 8);
-        lastBottom = center + 27;
+        lastBottom = center + half;
     }
 }
 
 void checkHud(const HudFont& font, Level level, std::size_t index) {
     static const std::map<std::string, std::string> names{
         {"yard", "外廊"}, {"workroom", "工坊室"}, {"hall", "前室"}, {"station", "里室"},
-        {"loop", "环室"}, {"vault", "内库"}, {"upturn", "上弯室"}, {"downturn", "下弯室"}
+        {"loop", "环室"}, {"vault", "内库"}, {"upturn", "上弯室"}, {"downturn", "下弯室"},
+        {"gallery", "主展厅"}, {"sanctum", "秘境"}
     };
     const auto number = (index < 9 ? "0" : "") + std::to_string(index + 1);
     const bool custom = level.id == "custom";
@@ -166,7 +170,7 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
     const auto checkDevice = [&](bool gamepad) {
         const auto hud = hudText(level, index, levelIds.size(), workshop, gamepad);
         if (custom) assert(hud.progress.empty() && hud.title == "自建关卡");
-        else assert(hud.progress == "第 " + number + "/20 关");
+        else assert(hud.progress == "第 " + number + "/" + std::to_string(levelIds.size()) + " 关");
         assert(hud.room == level.rooms.at(level.solver.spot(0).room).displayName);
         checkGlyphs(font, hud.windowTitle());
         checkGlyphs(font, hud.help);
@@ -300,7 +304,7 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
         edit(Action::NextItem);
     }
     edit(Action::TransformTool);
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < 5; ++i) {
         edit(Action::Left);
         check();
         edit(Action::NextItem);
@@ -333,7 +337,7 @@ void checkHud(const HudFont& font, Level level, std::size_t index) {
         check();
         const auto label = Layout::label(Tool::File, row);
         checkGlyphs(font, label);
-        const auto center = Layout::centerY(row);
+        const auto center = Layout::centerY(row, fileActions.size());
         checkLine(font, label, 20, center, center - 25, center + 25);
         assert(font.measure(label, 20) + 32 <= Layout::width);
         edit(Action::NextItem);
@@ -507,6 +511,52 @@ void checkPassage(Animation& animation, const OrbitCamera& camera, Spot to) {
     checkOrientation(animation.pose(0, to).rotation);
 }
 
+void checkGallery(const Level& level) {
+    assert(level.title == "图形学展厅" && level.rooms.size() == 2);
+    const auto& gallery = level.rooms[0];
+    const auto& sanctum = level.rooms[1];
+    assert(gallery.name == "gallery" && gallery.width == 9 && gallery.height == 7);
+    assert(sanctum.name == "sanctum" && sanctum.width == 5 && sanctum.height == 5);
+    const auto& entities = level.solver.entities();
+    assert(entities.size() == 3 && entities[1].inside < 0 && entities[2].inside == 1);
+    const auto& grid = level.solver.room(1);
+    assert(level.solver.room(0).boxGoals.empty() && level.solver.room(0).playerGoals.empty());
+    assert(grid.exitBox == 2 && grid.boxGoals.size() == 1 && grid.playerGoals.size() == 1);
+    std::set<MeshKind> kinds;
+    std::set<TextureKind> textures;
+    std::set<std::string> models;
+    int surfaces = 0;
+    for (const auto& object : gallery.decorations) {
+        kinds.insert(object.mesh);
+        if (object.mesh >= MeshKind::Cube && object.mesh <= MeshKind::Frustum) {
+            textures.insert(object.material.texture);
+        }
+        if (object.mesh == MeshKind::CustomObj) {
+            assert(object.geometry);
+            models.insert(object.customMesh);
+        }
+        if (object.mesh == MeshKind::Nurbs) {
+            assert(object.nurbs && object.transform.scale.x >= 2 && object.transform.scale.z >= 2);
+            ++surfaces;
+        }
+    }
+    for (const auto kind : objectKinds) assert(kinds.count(kind));
+    for (const auto kind : {TextureKind::Stone, TextureKind::Tile, TextureKind::WoodCrate, TextureKind::BrushedMetal}) {
+        assert(textures.count(kind));
+    }
+    assert(models.count("assets/models/crystal.obj") && models.count("assets/models/pillar.obj"));
+    assert(surfaces == 2 && gallery.decorations[0].nurbs && gallery.decorations[1].nurbs);
+    const auto& weights = gallery.decorations[1].nurbs->weights;
+    assert(*std::min_element(weights.begin(), weights.end()) == 0.35F);
+    assert(*std::max_element(weights.begin(), weights.end()) == 4.2F);
+    bool crystal = false, surface = false;
+    for (const auto& object : sanctum.decorations) {
+        crystal |= object.customMesh == "assets/models/crystal.obj" && object.geometry && object.material.emission > 0;
+        surface |= object.mesh == MeshKind::Nurbs && object.nurbs;
+    }
+    assert(crystal && surface);
+}
+
 void checkMirror(PushSolver solver) {
     Animation animation;
     const OrbitCamera camera{-0.81F, 0.73F};
@@ -556,6 +606,10 @@ int main(int argc, char** argv) {
         assert(solution.id == id && !solution.moves.empty());
         const auto file = directory / (std::string(id) + ".json");
         auto level = loadLevel(file);
+        if (id == "l21-gallery") {
+            assert(solution.moves.size() >= 6 && solution.moves.size() <= 14);
+            checkGallery(level);
+        }
         checkWallCutaway(level, index);
         const auto source = nlohmann::json::parse(std::ifstream(file));
         assert(level.decoration == source.at("decoration"));

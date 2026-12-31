@@ -17,15 +17,32 @@ struct ParticleInstance {
     float opacity;
 };
 
+constexpr char depthVertex[] = R"(#version 300 es
+layout(location = 0) in vec3 aPosition;
+uniform mat4 uLightViewProjection;
+uniform mat4 uModel;
+void main() {
+    gl_Position = uLightViewProjection * uModel * vec4(aPosition, 1.0);
+}
+)";
+
+constexpr char depthFragment[] = R"(#version 300 es
+precision highp float;
+void main() {}
+)";
+
 constexpr char vertexShader[] = R"(#version 300 es
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec4 aCenterSize;
 layout(location = 3) in vec4 aTint;
 uniform mat4 uViewProjection;
+uniform mat4 uLightViewProjection;
+uniform bool uUseShadow;
 uniform mat4 uModel;
 uniform mat3 uNormalMatrix;
 out vec3 vPosition;
+out vec3 vShadow;
 out vec3 vNormal;
 out vec3 vLocalPosition;
 out vec3 vLocalNormal;
@@ -52,6 +69,7 @@ void main() {
     }
     vec4 world = uModel * vec4(aPosition, 1.0);
     vPosition = world.xyz;
+    if (uUseShadow) vShadow = (uLightViewProjection * world).xyz * 0.5 + 0.5;
     vNormal = uNormalMatrix * aNormal;
     vLocalPosition = aPosition;
     vLocalNormal = aNormal;
@@ -70,6 +88,7 @@ void main() {
 constexpr char fragmentShader[] = R"(#version 300 es
 precision highp float;
 in vec3 vPosition;
+in vec3 vShadow;
 in vec3 vNormal;
 in vec3 vLocalPosition;
 in vec3 vLocalNormal;
@@ -78,6 +97,10 @@ flat in vec4 vTint;
 uniform sampler2D uInterior;
 uniform sampler2D uAlbedoMap;
 uniform sampler2D uNormalMap;
+uniform highp sampler2DShadow uShadowMap;
+uniform bool uUseShadow;
+uniform bool uMembrane;
+uniform float uPhase;
 uniform mat4 uModel;
 uniform int uSurface;
 uniform bool uGhost;
@@ -99,6 +122,19 @@ uniform vec3 uDirectionalColor;
 uniform vec3 uPointPosition;
 uniform vec3 uPointColor;
 out vec4 fragColor;
+
+float visibility(vec3 normal, vec3 light) {
+    if (!uUseShadow || any(lessThan(vShadow, vec3(0.0))) || any(greaterThan(vShadow, vec3(1.0)))) return 1.0;
+    vec2 texel = 1.35 / vec2(textureSize(uShadowMap, 0));
+    float bias = 0.00022 + 0.002 * (1.0 - clamp(dot(normal, light), 0.0, 1.0));
+    float sum = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            sum += texture(uShadowMap, vec3(vShadow.xy + vec2(x, y) * texel, vShadow.z - bias));
+        }
+    }
+    return sum / 9.0;
+}
 
 // 每个投影平面的 U、V 轴与顶点阶段的面坐标一致。
 vec2 slope(vec2 uv) {
@@ -155,6 +191,17 @@ void main() {
         fragColor = vec4(texture(uInterior, vec2(uMirror ? 1.0 - vUV.x : vUV.x, vUV.y)).rgb, uOpacity);
         return;
     }
+    if (uMembrane) {
+        vec2 uv = vLocalPosition.xz;
+        float edge = smoothstep(0.39, 0.49, max(abs(uv.x), abs(uv.y)));
+        float ripple = 16.0 * uv.y + 2.2 * sin(5.0 * uv.x + uPhase) + 10.0 * vLocalPosition.y;
+        float wave = 0.5 + 0.5 * sin(ripple + 2.0 * uPhase);
+        float crest = smoothstep(0.72, 1.0, wave);
+        vec3 glow = mix(vec3(0.03, 0.88, 1.0), sqrt(uColor), 0.16);
+        glow = mix(glow, vec3(0.84, 1.0, 1.0), max(edge, 0.76 * crest));
+        fragColor = vec4(glow, mix(0.38 + 0.34 * wave + 0.12 * crest, 0.92, edge));
+        return;
+    }
     if (uBackground) {
         vec2 p = vUV - vec2(0.5, 0.54);
         float glow = max(0.0, 1.0 - dot(p, p) * 2.6);
@@ -198,8 +245,9 @@ void main() {
     vec3 view = normalize(uEye - vPosition);
     vec3 displacement = uPointPosition - vPosition;
     float attenuation = 1.0 / (1.0 + 0.16 * dot(displacement, displacement));
-    vec3 color = albedo * (0.24 + uEmission);
-    color += illuminate(normalize(uDirection), uDirectionalColor, normal, view, albedo);
+    vec3 color = albedo * (vec3(0.13, 0.15, 0.20) + uEmission);
+    vec3 sun = normalize(uDirection);
+    color += illuminate(sun, uDirectionalColor, normal, view, albedo) * visibility(normalize(vNormal), sun);
     color += illuminate(displacement / max(length(displacement), 0.0001),
                         uPointColor * attenuation, normal, view, albedo);
     if (!uPlayer && normalize(vNormal).y > 0.99) {
@@ -298,13 +346,15 @@ void uploadMap(GLuint texture, const std::vector<std::uint8_t>& pixels) {
     glGenerateMipmap(GL_TEXTURE_2D);
 }
 
-// 视窗、转场和 HUD 共用单元 0，材质占用单元 1、2。
+// 视窗、转场和 HUD 共用单元 0，材质占用单元 1、2，深度比较使用单元 3。
 struct FrameState {
-    GLint program, array, buffer, activeTexture, textures[3];
+    GLint program, array, buffer, activeTexture, textures[4], samplers[4];
     GLint srcRGB, dstRGB, srcAlpha, dstAlpha;
     GLint equationRGB, equationAlpha, cullMode;
     GLint drawTarget, readTarget, viewport[4], scissorBox[4], winding;
-    GLfloat clearColor[4];
+    GLfloat clearColor[4], clearDepth, offsetFactor, offsetUnits;
+    GLint depthFunction;
+    GLboolean offset = glIsEnabled(GL_POLYGON_OFFSET_FILL);
     GLboolean blend = glIsEnabled(GL_BLEND);
     GLboolean cull = glIsEnabled(GL_CULL_FACE);
     GLboolean depth = glIsEnabled(GL_DEPTH_TEST);
@@ -313,6 +363,13 @@ struct FrameState {
 
     FrameState() {
         glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+        glGetIntegerv(GL_DEPTH_FUNC, &depthFunction);
+        glGetFloatv(GL_DEPTH_CLEAR_VALUE, &clearDepth);
+        glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &offsetFactor);
+        glGetFloatv(GL_POLYGON_OFFSET_UNITS, &offsetUnits);
+        glDisable(GL_POLYGON_OFFSET_FILL);
+        glDepthFunc(GL_LESS);
+        glClearDepthf(1);
         glDepthMask(GL_TRUE);
         glGetIntegerv(GL_CURRENT_PROGRAM, &program);
         glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &array);
@@ -332,9 +389,11 @@ struct FrameState {
         glGetIntegerv(GL_FRONT_FACE, &winding);
         glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColor);
         glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
-        for (int i = 2; i >= 0; --i) {
+        for (int i = 3; i >= 0; --i) {
             glActiveTexture(GL_TEXTURE0 + i);
             glGetIntegerv(GL_TEXTURE_BINDING_2D, &textures[i]);
+            glGetIntegerv(GL_SAMPLER_BINDING, &samplers[i]);
+            glBindSampler(i, 0);
         }
         glDisable(GL_BLEND);
         glBlendEquation(GL_FUNC_ADD);
@@ -348,9 +407,10 @@ struct FrameState {
         glUseProgram(program);
         glBindVertexArray(array);
         glBindBuffer(GL_ARRAY_BUFFER, buffer);
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < 4; ++i) {
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D, textures[i]);
+            glBindSampler(i, samplers[i]);
         }
         glActiveTexture(activeTexture);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawTarget);
@@ -361,6 +421,10 @@ struct FrameState {
         glFrontFace(winding);
         glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
         glDepthMask(depthWrite);
+        glDepthFunc(depthFunction);
+        glClearDepthf(clearDepth);
+        glPolygonOffset(offsetFactor, offsetUnits);
+        (offset ? glEnable : glDisable)(GL_POLYGON_OFFSET_FILL);
         glBlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
         glBlendEquationSeparate(equationRGB, equationAlpha);
         glCullFace(cullMode);
@@ -374,6 +438,7 @@ struct FrameState {
 
 Renderer::Renderer(const std::filesystem::path& assets)
     : font_(assets), program_(linkProgram(vertexShader, fragmentShader)),
+      shadowProgram_(linkProgram(depthVertex, depthFragment)),
       hudProgram_(linkProgram(hudVertex, hudFragment)) {
     uniforms_ = {
         glGetUniformLocation(program_, "uViewProjection"), glGetUniformLocation(program_, "uModel"),
@@ -387,7 +452,9 @@ Renderer::Renderer(const std::filesystem::path& assets)
         glGetUniformLocation(program_, "uOpacity"), glGetUniformLocation(program_, "uBoard"),
         glGetUniformLocation(program_, "uParticles"), glGetUniformLocation(program_, "uWall"),
         glGetUniformLocation(program_, "uGhost"), glGetUniformLocation(program_, "uSharedFaces"),
-        glGetUniformLocation(program_, "uSurface")
+        glGetUniformLocation(program_, "uSurface"), glGetUniformLocation(program_, "uLightViewProjection"),
+        glGetUniformLocation(program_, "uUseShadow"), glGetUniformLocation(program_, "uMembrane"),
+        glGetUniformLocation(program_, "uPhase")
     };
     glUseProgram(program_);
     const auto setSampler = [&](const char* name, int unit) {
@@ -398,6 +465,9 @@ Renderer::Renderer(const std::filesystem::path& assets)
     setSampler("uInterior", 0);
     setSampler("uAlbedoMap", 1);
     setSampler("uNormalMap", 2);
+    setSampler("uShadowMap", 3);
+    shadowModel_ = glGetUniformLocation(shadowProgram_, "uModel");
+    shadowProjection_ = glGetUniformLocation(shadowProgram_, "uLightViewProjection");
     for (std::size_t i = 0; i < textures_.size(); ++i) {
         const auto maps = generateTexture(static_cast<TextureKind>(i + 1));
         glGenTextures(2, textures_[i].data());
@@ -408,6 +478,7 @@ Renderer::Renderer(const std::filesystem::path& assets)
     for (std::size_t i = 0; i < meshes_.size(); ++i) {
         meshes_[i] = uploadMesh(primitiveVertices(static_cast<MeshKind>(i)));
     }
+    stream_ = uploadMesh({});
 
     glBindVertexArray(meshes_[static_cast<std::size_t>(MeshKind::Cube)].vertexArray);
     glGenBuffers(1, &particleBuffer_);
@@ -446,6 +517,23 @@ Renderer::Renderer(const std::filesystem::path& assets)
     glUniform1i(glGetUniformLocation(hudProgram_, "uFont"), 0);
     glUseProgram(0);
 
+    glActiveTexture(GL_TEXTURE3);
+    createTexture(shadowMap_);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_DEPTH_COMPONENT24, shadowSize, shadowSize);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+    glGenFramebuffers(1, &shadowFramebuffer_);
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowFramebuffer_);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, shadowMap_, 0);
+    constexpr GLenum none = GL_NONE;
+    glDrawBuffers(1, &none);
+    glReadBuffer(GL_NONE);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        throw std::runtime_error("incomplete shadow framebuffer");
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glActiveTexture(GL_TEXTURE0);
+
     for (auto& portal : portals_) {
         createTexture(portal.color);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
@@ -470,6 +558,10 @@ Renderer::Renderer(const std::filesystem::path& assets)
 }
 
 Renderer::~Renderer() {
+    glDeleteFramebuffers(1, &shadowFramebuffer_);
+    glDeleteTextures(1, &shadowMap_);
+    glDeleteProgram(shadowProgram_);
+    deleteMesh(stream_);
     for (const auto& pair : textures_) glDeleteTextures(2, pair.data());
     for (const auto& portal : portals_) {
         glDeleteFramebuffers(1, &portal.framebuffer);
@@ -510,6 +602,13 @@ Renderer::Mesh Renderer::uploadMesh(const std::vector<Vertex>& vertices) {
     return mesh;
 }
 
+void Renderer::streamVertices(const std::vector<Vertex>& vertices) const {
+    glBindVertexArray(stream_.vertexArray);
+    glBindBuffer(GL_ARRAY_BUFFER, stream_.vertexBuffer);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(vertices.size() * sizeof(Vertex)),
+                 vertices.data(), GL_STREAM_DRAW);
+}
+
 void Renderer::drawScreen() const {
     const Mesh& floor = meshes_[static_cast<std::size_t>(MeshKind::Floor)];
     glBindVertexArray(floor.vertexArray);
@@ -519,13 +618,25 @@ void Renderer::drawScreen() const {
 void Renderer::drawMesh(const Entity& entity, const Mat4& model, Surface surface,
                         std::size_t first, std::size_t count) const {
     const Mesh* mesh;
-    if (entity.mesh == MeshKind::CustomObj) {
-        auto [it, inserted] = customMeshes_.try_emplace(entity.geometry);
-        if (inserted) it->second = uploadMesh(entity.geometry->vertices);
+    if (entity.mesh == MeshKind::CustomObj || entity.mesh == MeshKind::Nurbs) {
+        // 编辑后换用新的控制网，深度与颜色两遍共用同一份细分网格。
+        const bool nurbs = entity.mesh == MeshKind::Nurbs;
+        const MeshKey key = nurbs ? MeshKey(entity.nurbs) : MeshKey(entity.geometry);
+        auto [it, inserted] = customMeshes_.try_emplace(key);
+        if (inserted) {
+            it->second = nurbs ? uploadMesh(tessellateNurbs(*entity.nurbs)) : uploadMesh(entity.geometry->vertices);
+        }
         mesh = &it->second;
+        if (nurbs) count = mesh->vertexCount;
     } else {
         mesh = &meshes_.at(static_cast<std::size_t>(entity.mesh));
         count = mesh->vertexCount;
+    }
+    glBindVertexArray(mesh->vertexArray);
+    if (shadowPass_) {
+        glUniformMatrix4fv(shadowModel_, 1, GL_FALSE, model.values.data());
+        glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first), static_cast<GLsizei>(count));
+        return;
     }
     const auto normalMatrix = model.normalMatrix();
     glUniformMatrix4fv(uniforms_.model, 1, GL_FALSE, model.values.data());
@@ -545,18 +656,17 @@ void Renderer::drawMesh(const Entity& entity, const Mat4& model, Surface surface
     }
     const bool curved = entity.mesh == MeshKind::Sphere || entity.mesh == MeshKind::Cylinder
                      || entity.mesh == MeshKind::Cone || entity.mesh == MeshKind::Prism
-                     || entity.mesh == MeshKind::CustomObj;
+                     || entity.mesh == MeshKind::CustomObj || entity.mesh == MeshKind::Nurbs;
     glUniform1i(uniforms_.surface, kind == TextureKind::None ? 0 : (curved ? 2 : 1));
     if (surface == Surface::Wall) glUniform1i(uniforms_.wall, GL_TRUE);
     if (surface == Surface::Player) glUniform1i(uniforms_.player, GL_TRUE);
-    glBindVertexArray(mesh->vertexArray);
     glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first), static_cast<GLsizei>(count));
     if (surface == Surface::Player) glUniform1i(uniforms_.player, GL_FALSE);
     if (surface == Surface::Wall) glUniform1i(uniforms_.wall, GL_FALSE);
 }
 
-void Renderer::drawAxes(Vec3 origin) const {
-    const auto axes = Mat4::translate(origin);
+void Renderer::drawAxes(Vec3 origin, float size) const {
+    const auto axes = Mat4::translate(origin) * Mat4::scale({size, size, size});
     const auto arrow = [&](const Mat4& orientation, Vec3 color) {
         const auto model = axes * orientation;
         const Material outline{{0.002F, 0.006F, 0.012F}};
@@ -571,9 +681,61 @@ void Renderer::drawAxes(Vec3 origin) const {
     arrow(Mat4::rotate({0, 0, 1}, -1.570796327F), {1, 0.025F, 0.02F});
     arrow(Mat4::identity(), {0.025F, 1, 0.09F});
     arrow(Mat4::rotate({1, 0, 0}, 1.570796327F), {0.035F, 0.23F, 1});
-    draw({{origin, {0.10F, 0.10F, 0.10F}}, {{1, 1, 1}}, MeshKind::Sphere});
+    draw({{{}, {0.10F, 0.10F, 0.10F}}, {{1, 1, 1}}, MeshKind::Sphere}, axes);
     glUniform1i(uniforms_.preview, GL_FALSE);
     glEnable(GL_DEPTH_TEST);
+}
+
+void Renderer::drawControlNet(const Entity& object, std::size_t selected) const {
+    const auto model = object.transform.matrix();
+    const auto& points = object.nurbs->controlPoints;
+    std::vector<Vertex> lines;
+    lines.reserve(48);
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        const auto connect = [&](std::size_t j) {
+            lines.push_back({points[i], {0, 1, 0}});
+            lines.push_back({points[j], {0, 1, 0}});
+        };
+        if (i % 4) connect(i - 1);
+        if (i >= 4) connect(i - 4);
+    }
+    glDisable(GL_DEPTH_TEST);
+    glUniform1i(uniforms_.preview, GL_TRUE);
+    glUniformMatrix4fv(uniforms_.model, 1, GL_FALSE, model.values.data());
+    uniformVec3(uniforms_.color, {0.02F, 0.24F, 0.38F});
+    streamVertices(lines);
+    glDrawArrays(GL_LINES, 0, static_cast<GLsizei>(lines.size()));
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        const float size = i == selected ? 0.19F : 0.105F;
+        const Vec3 tint = i == selected ? Vec3{1, 0.58F, 0.01F} : Vec3{0.75F, 0.98F, 1};
+        draw({{model.transformPoint(points[i]), {size, size, size}}, {tint}, MeshKind::Sphere});
+    }
+    drawAxes(model.transformPoint(points[selected]), 0.56F);
+}
+
+void Renderer::drawMembranes(const std::vector<Opening>& openings, float phase) const {
+    if (openings.empty()) return;
+    // 四边固定在门框上，同一帧的所有开口共享一张波面。
+    NurbsSurface wave;
+    for (auto& point : wave.controlPoints) {
+        const bool inside = std::abs(point.x) < 0.5F && std::abs(point.z) < 0.5F;
+        point.y = inside ? 0.16F + 0.085F * std::sin(phase + 6 * point.x + 4 * point.z) : 0;
+    }
+    const auto vertices = tessellateNurbs(wave);
+    streamVertices(vertices);
+    glUniform1i(uniforms_.membrane, GL_TRUE);
+    glUniform1f(uniforms_.phase, phase);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(GL_FALSE);
+    for (const auto& opening : openings) {
+        glUniformMatrix4fv(uniforms_.model, 1, GL_FALSE, opening.model.values.data());
+        uniformVec3(uniforms_.color, opening.color);
+        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertices.size()));
+    }
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+    glUniform1i(uniforms_.membrane, GL_FALSE);
 }
 
 void Renderer::drawWorkshop(const Level& level, const Room& room, const Workshop& workshop) const {
@@ -593,6 +755,7 @@ void Renderer::drawWorkshop(const Level& level, const Room& room, const Workshop
     }
     if (workshop.tool == Tool::Level) return;
     if (const auto* selected = workshop.selected(room)) {
+        if (workshop.editingSurface() && selected->nurbs) return drawControlNet(*selected, workshop.controlPoint);
         drawAxes(selected->transform.position);
     }
 }
@@ -601,6 +764,7 @@ void Renderer::bindView(const Room& room, const View& view) const {
     glBindFramebuffer(GL_FRAMEBUFFER, view.depth == 0 ? 0 : portals_[view.depth - 1].framebuffer);
     glViewport(0, 0, view.width, view.height);
     glUniform1i(uniforms_.preview, view.depth > 0);
+    glUniform1i(uniforms_.useShadow, view.depth == 0);
     glFrontFace(view.mirrored ? GL_CW : GL_CCW);
     if (view.depth > 0) {
         const auto projection = previewProjection(room.width, room.height);
@@ -611,14 +775,10 @@ void Renderer::bindView(const Room& room, const View& view) const {
     auto viewProjection = view.camera->projection(aspect) * view.camera->view();
     auto eye = view.camera->position();
     if (view.mirrored) {
-        viewProjection = viewProjection * Mat4::translate({room.width - 1.0F, 0, 0}) * Mat4::scale({-1, 1, 1});
+        viewProjection = viewProjection * roomMirror(room.width);
         eye.x = room.width - 1 - eye.x;
     }
     glUniformMatrix4fv(uniforms_.viewProjection, 1, GL_FALSE, viewProjection.values.data());
-    // 默认光源保持无彩色房间中性，工坊改过灯色后让棋盘也响应彩光。
-    const bool defaultLights = colorIndex(lightColors, room.directional.color) == 0
-                            && colorIndex(lightColors, room.point.color) == 1;
-    glUniform1i(uniforms_.board, defaultLights);
     uniformVec3(uniforms_.eye, eye);
     uniformVec3(uniforms_.direction, room.directional.vector);
     uniformVec3(uniforms_.directionalColor, room.directional.color * room.directional.intensity);
@@ -656,7 +816,8 @@ void Renderer::drawGhosts(const std::vector<Entity>& ghosts, const parabox::Room
     glDisable(GL_BLEND);
 }
 
-void Renderer::drawPortal(const Frame& frame, const View& view, int index, const Mat4& model) const {
+void Renderer::drawPortal(const Frame& frame, const View& view, int index, const Mat4& model,
+                          std::vector<Opening>* openings) const {
     const auto& solver = frame.level.solver;
     const auto& box = solver.entities()[index];
     const auto& child = frame.level.rooms[box.inside];
@@ -664,7 +825,8 @@ void Renderer::drawPortal(const Frame& frame, const View& view, int index, const
     const auto& parent = solver.room(view.room);
     const float ratio = view.screenRatio * 0.96F / std::max(parent.width, parent.height);
     const auto colors = roomColors(child.hsv, ratio, frame.particles.victory());
-    if (!view.depth) drawPortalBody(model, colors, &grid, box.spot.flip);
+    if (!view.depth) drawPortalBody(model, colors, &grid, box.spot.flip, openings);
+    if (shadowPass_) return;
 
     // 子视窗画完立即贴到顶面，兄弟节点可安全复用同一深度的纹理。
     if (view.depth < maxDepth) {
@@ -681,14 +843,74 @@ void Renderer::drawPortal(const Frame& frame, const View& view, int index, const
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
+void Renderer::renderShadow(const Frame& frame, const View& view, const WallProjection& projection) const {
+    const auto& room = frame.level.rooms[view.room];
+    auto sun = normalized(room.directional.vector);
+    // 光照在房间局部坐标计算，镜像时灯与几何一起反射。
+    if (view.mirrored) sun.x = -sun.x;
+    const Vec3 up = std::abs(sun.y) > 0.99F ? Vec3{0, 0, 1} : Vec3{0, 1, 0};
+    auto lightView = Mat4::lookAt(sun, {}, up);
+    if (view.mirrored) lightView = lightView * roomMirror(room.width);
+    const auto [low, high] = roomBounds(room, lightView);
+    constexpr float pad = 0.05F;
+    const auto matrix = Mat4::ortho(low.x - pad, high.x + pad, low.y - pad, high.y + pad,
+                                    -high.z - pad, -low.z + pad) * lightView;
+    glBindFramebuffer(GL_FRAMEBUFFER, shadowFramebuffer_);
+    glViewport(0, 0, shadowSize, shadowSize);
+    glClear(GL_DEPTH_BUFFER_BIT);
+    glFrontFace(view.mirrored ? GL_CW : GL_CCW);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(1.5F, 2.0F);
+    glUseProgram(shadowProgram_);
+    glUniformMatrix4fv(shadowProjection_, 1, GL_FALSE, matrix.values.data());
+    shadowPass_ = true;
+    drawBoard(frame.level, view.room, {}, 0, BoardPass::Shadow, &projection);
+    drawEntities(frame, view, nullptr);
+    drawDecorations(frame.level, view.room, frame.workshop.active ? nullptr : &projection);
+    shadowPass_ = false;
+    glDisable(GL_POLYGON_OFFSET_FILL);
+    glUseProgram(program_);
+    glUniformMatrix4fv(uniforms_.lightViewProjection, 1, GL_FALSE, matrix.values.data());
+    glActiveTexture(GL_TEXTURE3);
+    glBindTexture(GL_TEXTURE_2D, shadowMap_);
+    glActiveTexture(GL_TEXTURE0);
+}
+
+void Renderer::drawEntities(const Frame& frame, const View& view, std::vector<Opening>* openings) const {
+    const auto& entities = frame.level.solver.entities();
+    constexpr int player = parabox::PushSolver::playerId;
+    for (int i = player + 1; i < static_cast<int>(entities.size()); ++i) {
+        const auto pose = frame.animation.visiblePose(i, entities[i].spot, view.room, frame.outgoing);
+        if (!pose) continue;
+        const auto model = Mat4::translate(pose->center) * pose->rotation * Mat4::scale(pose->scale);
+        if (entities[i].inside < 0) {
+            if (view.depth) {
+                draw({{{0, 1, 0}, {0.82F, 1, 0.82F}}, {linearRgb(crateColor)}, MeshKind::Floor}, model);
+                continue;
+            }
+            drawCrate(model);
+        } else {
+            drawPortal(frame, view, i, model, openings);
+        }
+    }
+    // 能量膜只叠加颜色，最后画玩家，走过近侧门洞时也能看清角色。
+    if (openings) drawMembranes(*openings, frame.animation.membranePhase);
+    if (const auto pose = frame.animation.visiblePose(player, entities[player].spot, view.room, frame.outgoing)) {
+        drawPlayer(Mat4::translate(pose->center) * pose->rotation * Mat4::scale(pose->scale));
+    }
+}
+
 void Renderer::renderRoom(const Frame& frame, const View& view) const {
-    bindView(frame.level.rooms[view.room], view);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     const auto& room = frame.level.rooms[view.room];
     const auto colors = roomColors(room.hsv, view.screenRatio, frame.particles.victory());
     WallProjection projection{};
     if (!view.depth) {
         projection = view.camera->wallProjection(room.width, room.wallHeight(), view.mirrored);
+        renderShadow(frame, view, projection);
+    }
+    bindView(room, view);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (!view.depth) {
         glDisable(GL_DEPTH_TEST);
         glDisable(GL_CULL_FACE);
         glUniform1i(uniforms_.background, GL_TRUE);
@@ -697,29 +919,20 @@ void Renderer::renderRoom(const Frame& frame, const View& view) const {
         glUniform1i(uniforms_.background, GL_FALSE);
         glEnable(GL_CULL_FACE);
         glEnable(GL_DEPTH_TEST);
+        drawDecorations(frame.level, view.room, frame.workshop.active ? nullptr : &projection);
+        // 默认光源保持无彩色房间中性，工坊改过灯色后让棋盘也响应彩光。
+        const bool defaultLights = colorIndex(lightColors, room.directional.color) == 0
+                                && colorIndex(lightColors, room.point.color) == 1;
+        glUniform1i(uniforms_.board, defaultLights);
     }
+    std::vector<Opening> openings;
+    auto* membranes = !view.depth && !frame.workshop.active ? &openings : nullptr;
     const auto ghosts = drawBoard(frame.level, view.room, colors, frame.particles.victory(),
-                                  view.depth > 0, view.depth ? nullptr : &projection);
-    const auto& entities = frame.level.solver.entities();
-    for (int i = 0; i < static_cast<int>(entities.size()); ++i) {
-        const auto pose = frame.animation.visiblePose(i, entities[i].spot, view.room, frame.outgoing);
-        if (!pose) continue;
-        const auto model = Mat4::translate(pose->center) * pose->rotation * Mat4::scale(pose->scale);
-        if (i == parabox::PushSolver::playerId) {
-            drawPlayer(model);
-        } else if (entities[i].inside < 0) {
-            if (view.depth) {
-                draw({{{0, 1, 0}, {0.82F, 1, 0.82F}}, {linearRgb(crateColor)}, MeshKind::Floor}, model);
-                continue;
-            }
-            drawCrate(model);
-        } else {
-            drawPortal(frame, view, i, model);
-        }
-    }
+                                  view.depth ? BoardPass::Miniature : BoardPass::Main,
+                                  view.depth ? nullptr : &projection, membranes);
+    drawEntities(frame, view, membranes);
     if (view.depth) return;
     glUniform1i(uniforms_.board, GL_FALSE);
-    drawDecorations(room);
     if (!frame.outgoing) {
         if (frame.workshop.active) drawWorkshop(frame.level, frame.level.rooms[view.room], frame.workshop);
         drawParticles(frame.particles, view.room);
@@ -730,6 +943,7 @@ void Renderer::renderRoom(const Frame& frame, const View& view) const {
 void Renderer::drawPreviews(const Workshop& workshop, int width, int height) const {
     using Layout = PreviewLayout;
     glUseProgram(program_);
+    glUniform1i(uniforms_.useShadow, GL_FALSE);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
     glFrontFace(GL_CCW);
@@ -741,10 +955,12 @@ void Renderer::drawPreviews(const Workshop& workshop, int width, int height) con
     uniformVec3(uniforms_.pointColor, {0.84F, 0.92F, 1.0F});
 
     const int x = Layout::iconX * width / 1024;
-    const int w = std::max(1, Layout::iconSize * width / 1024);
-    const int h = std::max(1, Layout::iconSize * height / 768);
-    for (std::size_t row = 0; row < workshop.previewCount(); ++row) {
-        const int bottom = Layout::centerY(row) + Layout::iconSize / 2;
+    const auto count = workshop.previewCount();
+    const int size = Layout::iconSize(count);
+    const int w = std::max(1, size * width / 1024);
+    const int h = std::max(1, size * height / 768);
+    for (std::size_t row = 0; row < count; ++row) {
+        const int bottom = Layout::centerY(row, count) + size / 2;
         const int y = height - bottom * height / 768;
         glViewport(x, y, w, h);
         glScissor(x, y, w, h);
@@ -762,10 +978,17 @@ void Renderer::drawPreviews(const Workshop& workshop, int width, int height) con
         glUniformMatrix4fv(uniforms_.viewProjection, 1, GL_FALSE, matrix.values.data());
         uniformVec3(uniforms_.eye, eye);
         if (modeling) {
-            auto object = workshopObject(row, {});
-            object.transform.position = {};
-            if (object.mesh < MeshKind::Door) object.transform.scale = object.transform.scale * 1.28F;
-            draw(object);
+            static const auto models = [] {
+                std::array<Entity, objectKinds.size()> objects;
+                for (std::size_t i = 0; i < objects.size(); ++i) {
+                    auto& object = objects[i];
+                    object = workshopObject(i, {});
+                    object.transform.position = {};
+                    if (object.mesh < MeshKind::Door) object.transform.scale = object.transform.scale * 1.28F;
+                }
+                return objects;
+            }();
+            draw(models[row]);
             continue;
         }
         const auto base = Mat4::translate({0, -0.5F, 0});

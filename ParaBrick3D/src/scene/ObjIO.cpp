@@ -178,7 +178,7 @@ public:
     void write(const Level& level, int index) const {
         const auto& room = level.rooms.at(index);
         const float win = level.solver.isWin() ? 1 : 0;
-        drawBoard(level, index, roomColors(room.hsv, 1, win), win, false, nullptr);
+        drawBoard(level, index, roomColors(room.hsv, 1, win), win, BoardPass::Main, nullptr);
         const auto& entities = level.solver.entities();
         for (int i = 0; i < static_cast<int>(entities.size()); ++i) {
             const auto& entity = entities[i];
@@ -195,7 +195,7 @@ public:
                 drawPortalTop(model, colors);
             }
         }
-        drawDecorations(room);
+        drawDecorations(level, index);
     }
 
 private:
@@ -215,21 +215,19 @@ private:
                  << "\nKs 0.1 0.1 0.1\nNs " << m.shininess << "\nKe " << color * m.emission << "\nd 1.0\n\n";
         }
         obj_ << "usemtl m" << it->second << '\n';
-        const auto primitive = entity.mesh == MeshKind::CustomObj ? std::vector<Vertex>{}
-                                                                  : primitiveVertices(entity.mesh);
+        std::vector<Vertex> primitive;
+        if (entity.mesh == MeshKind::Nurbs) primitive = tessellateNurbs(*entity.nurbs);
+        else if (entity.mesh != MeshKind::CustomObj) primitive = primitiveVertices(entity.mesh);
         const auto& vertices = entity.mesh == MeshKind::CustomObj ? entity.geometry->vertices : primitive;
         if (!count) count = vertices.size();
         const auto normal = model.normalMatrix();
         for (std::size_t i = first; i < first + count; ++i) {
             const auto& v = vertices.at(i);
-            const auto p = v.position, n = v.normal;
-            const auto point = [&](int row) {
-                return model(row, 0) * p.x + model(row, 1) * p.y + model(row, 2) * p.z + model(row, 3);
-            };
+            const auto n = v.normal;
             const auto direction = [&](int row) {
                 return normal[row] * n.x + normal[row + 3] * n.y + normal[row + 6] * n.z;
             };
-            obj_ << "v " << Vec3{point(0), point(1), point(2)}
+            obj_ << "v " << model.transformPoint(v.position)
                  << "\nvn " << normalized({direction(0), direction(1), direction(2)}) << '\n';
         }
         for (std::size_t i = 0; i < count; i += 3) {
@@ -273,6 +271,7 @@ void RoomGeometry::draw(const Entity& entity, const Mat4& parent, Surface surfac
     if (entity.mesh == MeshKind::Door) return drawDoor(model, entity.material);
     if (entity.mesh == MeshKind::Window) return drawWindow(model, entity.material);
     if (entity.mesh == MeshKind::Wall) return draw({{}, entity.material}, model);
+    if (entity.mesh == MeshKind::Nurbs && !entity.nurbs) throw std::runtime_error("missing NURBS surface");
     if (entity.mesh != MeshKind::CustomObj) return drawMesh(entity, model, surface, 0, 0);
     if (!entity.geometry || entity.geometry->parts.empty()) throw std::runtime_error("missing mesh: " + entity.customMesh);
 
@@ -320,7 +319,10 @@ void RoomGeometry::drawLamp(Vec3 center, const Room& room, Material trim) const 
 }
 
 std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomColors colors, float win,
-                                            bool miniature, const WallProjection* projection) const {
+                                            BoardPass pass, const WallProjection* projection,
+                                            std::vector<Opening>* openings) const {
+    const bool miniature = pass == BoardPass::Miniature;
+    const bool shadow = pass == BoardPass::Shadow;
     const auto& room = level.rooms.at(index);
     const auto& grid = level.solver.room(index);
     const auto [floor, wall] = colors;
@@ -336,7 +338,7 @@ std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomC
     const Material trim{wall * 0.20F + Vec3{0.045F, 0.038F, 0.035F}, 58, 0.05F, TextureKind::BrushedMetal};
     const int lampSpacing = room.width >= 7 ? 4 : 3;
     int lastLamp = -lampSpacing;
-    if (!miniature) {
+    if (pass == BoardPass::Main) {
         draw({{{cx, -0.21F, cz}, {w + 0.06F, 0.41F, h + 0.06F}}, {base, 18}});
         draw({{{cx, -0.30F, cz}, {w + 0.075F, 0.046F, h + 0.075F}}, {wall, 24, 0.3F}});
     }
@@ -354,13 +356,15 @@ std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomC
             if (grid.walls.count(cell)) {
                 const bool cut = projection && wallOccludesFloor(grid, cell, *projection);
                 if (cut) {
+                    if (shadow) continue;
                     draw({{{x, cutHeight * 0.5F, z}, {1, cutHeight, 1}}, footing}, Mat4::identity(), Surface::Wall);
                     const float top = room.wallHeight(row);
                     ghosts.push_back({{{x, (top + cutHeight) * 0.5F, z}, {1, top - cutHeight, 1}}, {wall}});
                     continue;
                 }
-                for (float y = 0.5F; y < room.wallHeight(row); y += 1.0F) {
-                    draw({{{x, y, z}, {1, 1, 1}}, stone}, Mat4::identity(), Surface::Wall);
+                const float layer = shadow ? room.wallHeight(row) : 1.0F;
+                for (float y = layer * 0.5F; y < room.wallHeight(row); y += layer) {
+                    draw({{{x, y, z}, {1, layer, 1}}, stone}, Mat4::identity(), Surface::Wall);
                 }
                 if ((column == 0 || column == room.width - 1) && (row == 0 || row == room.height - 1)) {
                     const float px = x + (column ? 0.49F : -0.49F);
@@ -382,7 +386,7 @@ std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomC
             }
 
             const float check = (row + column) % 2 ? 0.94F : 1.0F;
-            draw({{center, {0.975F, 1, 0.975F}}, {floor * check, 28, 0, TextureKind::Tile}, MeshKind::Floor});
+            if (!shadow) draw({{center, {0.975F, 1, 0.975F}}, {floor * check, 28, 0, TextureKind::Tile}, MeshKind::Floor});
             // 门框只占底层，通道上方敞开。
             if (column && row && column + 1 < room.width && row + 1 < room.height) continue;
             for (const auto side : {parabox::Vec{0, 1}, {1, 0}, {0, -1}, {-1, 0}}) {
@@ -391,7 +395,12 @@ std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomC
                 const auto yaw = std::atan2(static_cast<float>(side.x), static_cast<float>(side.y));
                 const bool cut = projection && dot(position(side), projection->ray) < -0.0001F;
                 const Transform doorway{edge + Vec3{0, doorHeight * 0.5F, 0}, {0.96F, doorHeight, 0.16F}, yaw};
+                if (openings && pass == BoardPass::Main && grid.exitBox >= 0) {
+                    const Transform curtain{doorway.position, {0.82F, 1, 1.22F}, yaw, 1.570796327F};
+                    openings->push_back({curtain.matrix(), wall});
+                }
                 if (cut) {
+                    if (shadow) continue;
                     draw({{edge + Vec3{0, cutHeight * 0.5F, 0}, {0.96F, cutHeight, 0.16F}, yaw}, footing});
                     ghosts.push_back({doorway, {wall}, MeshKind::Door});
                 } else {
@@ -401,6 +410,7 @@ std::vector<Entity> RoomGeometry::drawBoard(const Level& level, int index, RoomC
         }
     }
 
+    if (shadow) return ghosts;
     const auto goals = [&](const std::set<parabox::Vec>& cells, bool player) {
         for (const auto cell : cells) {
             drawGoal(position(cell), player, base, win, miniature);
@@ -454,7 +464,8 @@ void RoomGeometry::drawCrate(const Mat4& model) const {
     draw({{{0, 0.985F, 0}, {0.84F, 0.03F, 0.84F}}, wood}, model);
 }
 
-void RoomGeometry::drawPortalBody(const Mat4& model, RoomColors colors, const parabox::Room* grid, bool flip) const {
+void RoomGeometry::drawPortalBody(const Mat4& model, RoomColors colors, const parabox::Room* grid, bool flip,
+                                  std::vector<Opening>* openings) const {
     const auto [floor, wall] = colors;
     const Material body{wall, 38, 0.08F, TextureKind::BrushedMetal};
     const Material recess{floor * 0.065F, 16};
@@ -491,6 +502,15 @@ void RoomGeometry::drawPortalBody(const Mat4& model, RoomColors colors, const pa
             } else {
                 segment(0.36F, 0.50F, 0.012F, 0.80F, recess);
                 segment(0.453F, 0.11F, 0.05F, 0.02F, {wall, 32, 0.48F});
+                if (openings) {
+                    const Vec3 center = lateral ? Vec3{side.x * 0.485F, 0.55F, along}
+                                                : Vec3{along, 0.55F, side.y * 0.485F};
+                    const float yaw = std::atan2(float(side.x), float(side.y));
+                    // 窄入口的光边铺到两侧门框，俯视时仍可辨认入口朝向。
+                    const float width = std::min(0.96F - 2 * std::abs(along), std::max(span, 0.36F));
+                    const Transform plane{center, {width, 1, 0.92F}, yaw, 1.570796327F};
+                    openings->push_back({model * plane.matrix(), wall});
+                }
             }
         }
     }
@@ -500,10 +520,19 @@ void RoomGeometry::drawPortalTop(const Mat4& model, RoomColors colors) const {
     draw({{{0, 1.002F, 0}, {0.96F, 1, 0.96F}}, {colors.floor}, MeshKind::Floor}, model);
 }
 
-void RoomGeometry::drawDecorations(const Room& room) const {
+void RoomGeometry::drawDecorations(const Level& level, int index, const WallProjection* projection) const {
+    const auto& room = level.rooms.at(index);
+    const auto& grid = level.solver.room(index);
     for (const auto& entity : room.decorations) {
+        const auto& p = entity.transform.position;
+        const bool wing = p.x < -0.5F || p.x > room.width - 0.5F;
+        if (projection && level.id == "l21-gallery" && !entity.exhibit && (wing || p.y >= room.wallHeight())) {
+            // 墙顶展品随脚下的墙让出视线，两翼各按侧墙中点整体裁切，避免只剩悬空的展品。
+            const int x = int(std::round(std::clamp(p.x, 0.0F, room.width - 1.0F)));
+            const int z = wing ? room.height / 2 : int(std::round(std::clamp(p.z, 0.0F, room.height - 1.0F)));
+            if (grid.walls.count({x, z}) && wallOccludesFloor(grid, {x, z}, *projection)) continue;
+        }
         if (entity.exhibit) {
-            const auto& p = entity.transform.position;
             draw({{{p.x, -0.18F, p.z}, {0.98F, 0.16F, 0.98F}},
                   {{0.066F, 0.102F, 0.17F}, 36}, MeshKind::Cylinder});
         }

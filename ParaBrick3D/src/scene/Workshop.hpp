@@ -2,6 +2,7 @@
 
 #include "gameplay/LevelLoader.hpp"
 #include "platform/Input.hpp"
+#include "scene/Nurbs.hpp"
 
 namespace parabrick {
 
@@ -10,7 +11,7 @@ enum class EditResult { None, GridChanged, Showcase, NewLevel, ResetCamera, Exec
 enum class FileAction { SaveLevel, LoadLevel, ExportObj, ImportObj, Screenshot, Replay };
 inline constexpr std::array fileActions{"保存关卡", "读取关卡", "导出模型", "导入模型", "保存截屏", "步数回放"};
 static_assert(fileActions.size() == static_cast<std::size_t>(FileAction::Replay) + 1);
-enum class TransformMode { Move, Rotate, Scale };
+enum class TransformMode { Move, Rotate, Scale, ControlPoint, Weight };
 enum class LightMode { PointPosition, PointPower, SunDirection, SunPower };
 
 inline constexpr std::array textureNames{"纯色", "石材", "地砖", "木纹", "金属"};
@@ -20,7 +21,7 @@ static_assert(brushNames.size() == static_cast<std::size_t>(Brush::Size) + 1);
 
 inline constexpr std::array objectKinds{
     MeshKind::Cube, MeshKind::Sphere, MeshKind::Cylinder, MeshKind::Cone, MeshKind::Prism,
-    MeshKind::Frustum, MeshKind::Door, MeshKind::Window, MeshKind::Wall
+    MeshKind::Frustum, MeshKind::Door, MeshKind::Window, MeshKind::Wall, MeshKind::Nurbs
 };
 
 Entity workshopObject(std::size_t index, Vec3 base);
@@ -58,9 +59,15 @@ struct Workshop {
     LightMode lightMode{};
     FileAction fileAction{};
     std::size_t selection{};
+    std::size_t controlPoint{5};
     parabox::Vec cursor{};
 
     void enterRoom(const Level& level);
+    void select(const Room& room, std::size_t index);
+    bool editingSurface() const {
+        return tool == Tool::Transform
+            && (transformMode == TransformMode::ControlPoint || transformMode == TransformMode::Weight);
+    }
     EditResult edit(Level& level, Action action, float yaw = 0);
     std::size_t previewCount() const {
         if (!active) return 0;

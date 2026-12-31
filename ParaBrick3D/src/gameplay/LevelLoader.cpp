@@ -1,4 +1,5 @@
 #include "gameplay/LevelLoader.hpp"
+#include "scene/Nurbs.hpp"
 #include "scene/ObjIO.hpp"
 
 #include <algorithm>
@@ -37,6 +38,8 @@ std::string roomDisplayName(const std::string& id) {
     if (id == "vault") return "内库";
     if (id == "upturn") return "上弯室";
     if (id == "downturn") return "下弯室";
+    if (id == "gallery") return "主展厅";
+    if (id == "sanctum") return "秘境";
     return id;
 }
 
@@ -57,8 +60,8 @@ constexpr float pointX = 0.65F, pointZ = 0.55F;
 
 Room sceneRoom(const parabox::Room& grid, const std::string& name, Vec3 hsv) {
     return {grid.width, grid.height, name, roomDisplayName(name), hsv,
-            {{-0.48F, 0.95F, 0.38F}, {1.0F, 0.94F, 0.87F}, 0.8F},
-            {{grid.width * pointX, 3.0F, grid.height * pointZ}, {0.52F, 0.8F, 1.0F}, 1.1F}};
+            {{-0.40F, 0.74F, 0.83F}, {1.0F, 0.94F, 0.87F}, 1.32F},
+            {{grid.width * pointX, 3.0F, grid.height * pointZ}, {0.52F, 0.8F, 1.0F}, 0.42F}};
 }
 
 parabox::Room blankGrid(int width, int height, bool entrances) {
@@ -85,9 +88,9 @@ Room workroom(const parabox::Room& grid, std::size_t index) {
 }
 
 constexpr std::array meshNames{"floor", "cube", "sphere", "cylinder", "cone", "prism", "frustum",
-                               "door", "window", "wall", "custom_obj"};
+                               "door", "window", "wall", "custom_obj", "nurbs"};
 constexpr std::array textureNames{"none", "stone", "tile", "wood_crate", "brushed_metal"};
-static_assert(meshNames.size() == static_cast<std::size_t>(MeshKind::CustomObj) + 1);
+static_assert(meshNames.size() == static_cast<std::size_t>(MeshKind::Nurbs) + 1);
 static_assert(textureNames.size() == static_cast<std::size_t>(TextureKind::BrushedMetal) + 1);
 
 template<typename Enum, std::size_t N>
@@ -109,6 +112,15 @@ Vec3 vector3(const Json& value) {
 }
 
 Json components(Vec3 v) { return {v.x, v.y, v.z}; }
+
+void validateSurface(const NurbsSurface& surface) {
+    for (auto point : surface.controlPoints) {
+        require(std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z), "invalid NURBS point");
+    }
+    for (float weight : surface.weights) {
+        require(weight >= NurbsSurface::minWeight && weight <= NurbsSurface::maxWeight, "invalid NURBS weight");
+    }
+}
 
 fs::path modelPath(const fs::path& file, const fs::path& reference) {
     const auto dir = reference.parent_path();
@@ -146,6 +158,18 @@ void readDecoration(const Json& decoration, const Indices& ids, std::vector<Room
             auto& mesh = meshes[entity.customMesh];
             if (!mesh) mesh = std::make_shared<ObjMesh>(ObjIO::loadObj(modelPath(file, entity.customMesh)));
             entity.geometry = mesh;
+        } else if (entity.mesh == MeshKind::Nurbs) {
+            const auto& points = obj.at("control_points").get_ref<const Array&>();
+            const auto& weights = obj.at("weights").get_ref<const Array&>();
+            auto surface = std::make_shared<NurbsSurface>();
+            require(points.size() == surface->controlPoints.size() && weights.size() == surface->weights.size(),
+                    "expected 16 NURBS control points and weights");
+            for (std::size_t i = 0; i < points.size(); ++i) {
+                surface->controlPoints[i] = vector3(points[i]);
+                surface->weights[i] = scalar(weights[i]);
+            }
+            validateSurface(*surface);
+            entity.nurbs = std::move(surface);
         }
         rooms.at(lookup(ids, obj.at("room"))).decorations.push_back(std::move(entity));
     }
@@ -521,6 +545,13 @@ void saveLevelJson(const Level& level, const fs::path& file) {
                                {"kind", meshNames.at(static_cast<std::size_t>(entity.mesh))},
                                {"trs", std::move(trs)}, {"material", std::move(material)},
                                {"custom_mesh", entity.customMesh}, {"exhibit", entity.exhibit}});
+            if (entity.mesh == MeshKind::Nurbs) {
+                require(entity.nurbs != nullptr, "missing NURBS surface");
+                validateSurface(*entity.nurbs);
+                auto& obj = objects.back();
+                for (auto point : entity.nurbs->controlPoints) obj["control_points"].push_back(components(point));
+                obj["weights"] = entity.nurbs->weights;
+            }
         }
         const auto light = [&](const char* kind, const Light& source) {
             decoration["lights"].push_back({{"id", room.name + "-" + kind}, {"room", room.name},

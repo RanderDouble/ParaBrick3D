@@ -29,6 +29,7 @@ public:
 private:
     static constexpr int maxDepth = 3;
     static constexpr int textureSize = 512;
+    static constexpr int shadowSize = 1024;
     static constexpr GLsizei hudStride = 8 * sizeof(float);
 
     struct Portal {
@@ -63,6 +64,7 @@ private:
         GLint direction, directionalColor, pointPosition, pointColor;
         GLint textured, mirror, background, preview, player, opacity, board, particles;
         GLint wall, ghost, sharedFaces, surface;
+        GLint lightViewProjection, useShadow, membrane, phase;
     };
 
     HudFont font_;
@@ -71,8 +73,12 @@ private:
     std::array<std::array<GLuint, 2>, static_cast<std::size_t>(TextureKind::BrushedMetal)> textures_{};
     mutable TextureKind boundTexture_{};
     std::array<Mesh, static_cast<std::size_t>(MeshKind::Door)> meshes_{};
-    using MeshKey = std::weak_ptr<const ObjMesh>;
+    using MeshKey = std::weak_ptr<const void>;
     mutable std::map<MeshKey, Mesh, std::owner_less<MeshKey>> customMeshes_;
+    Mesh stream_{};
+    GLuint shadowProgram_{}, shadowFramebuffer_{}, shadowMap_{};
+    GLint shadowModel_{}, shadowProjection_{};
+    mutable bool shadowPass_{};
     GLuint particleBuffer_{};
     std::array<Portal, maxDepth> portals_{};
     GLuint transition_{};
@@ -80,16 +86,22 @@ private:
     GLuint hudProgram_{}, hudArray_{}, hudBuffer_{}, hudTexture_{};
 
     static Mesh uploadMesh(const std::vector<Vertex>& vertices);
+    void streamVertices(const std::vector<Vertex>& vertices) const;
     void drawScreen() const;
     static void deleteMesh(const Mesh& mesh);
     void drawMesh(const Entity& entity, const Mat4& model, Surface surface,
                   std::size_t first, std::size_t count) const override;
     void drawWorkshop(const Level& level, const Room& room, const Workshop& workshop) const;
-    void drawAxes(Vec3 origin) const;
+    void drawAxes(Vec3 origin, float size = 1) const;
+    void drawControlNet(const Entity& object, std::size_t selected) const;
+    void drawMembranes(const std::vector<Opening>& openings, float phase) const;
     void bindView(const Room& room, const View& view) const;
+    void renderShadow(const Frame& frame, const View& view, const WallProjection& projection) const;
+    void drawEntities(const Frame& frame, const View& view, std::vector<Opening>* openings) const;
     void renderRoom(const Frame& frame, const View& view) const;
     void drawGhosts(const std::vector<Entity>& ghosts, const parabox::Room& grid) const;
-    void drawPortal(const Frame& frame, const View& view, int index, const Mat4& model) const;
+    void drawPortal(const Frame& frame, const View& view, int index, const Mat4& model,
+                    std::vector<Opening>* openings) const;
     void drawParticles(const Particles& particles, int room) const;
     void drawPreviews(const Workshop& workshop, int width, int height) const;
     void drawHud(const HudText& text, const Workshop& workshop, int width, int height) const;

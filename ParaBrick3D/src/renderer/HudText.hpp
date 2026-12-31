@@ -31,6 +31,7 @@ inline std::string objectName(MeshKind mesh) {
         case MeshKind::Wall: return "墙构件";
         case MeshKind::Floor: return "地面";
         case MeshKind::CustomObj: return "外部模型";
+        case MeshKind::Nurbs: return "曲面";
     }
     throw std::invalid_argument("invalid mesh kind");
 }
@@ -38,11 +39,13 @@ inline std::string objectName(MeshKind mesh) {
 // HUD 统一按 1024 × 768 排版，缩略图的实际视口按可绘制尺寸换算。
 struct PreviewLayout {
     static constexpr int left = 26, top = 104, width = 158;
-    static constexpr int firstRow = 144, rowHeight = 57;
-    static constexpr int iconX = left + 11, iconSize = 50;
+    static constexpr int firstRow = 144, iconX = left + 11;
     static constexpr int labelX = left + 72, fontSize = 20;
-    static constexpr int centerY(int row) { return firstRow + row * rowHeight + rowHeight / 2; }
-    static constexpr int bottom(int count) { return firstRow + rowHeight * count + 7; }
+    static constexpr int rowHeight(int count) { return count > 9 ? 50 : 57; }
+    static constexpr int iconSize(int count) { return count > 9 ? 44 : 50; }
+    static constexpr int halfRow(int count) { return iconSize(count) / 2 + 2; }
+    static constexpr int centerY(int row, int count) { return firstRow + row * rowHeight(count) + rowHeight(count) / 2; }
+    static constexpr int bottom(int count) { return firstRow + rowHeight(count) * count + 7; }
     static constexpr std::string_view title(Tool tool) {
         if (tool == Tool::File) return "文件操作";
         return tool == Tool::Level ? "建关画笔" : "建模物件";
@@ -103,8 +106,21 @@ inline void workshopHud(HudText& hud, const Workshop& workshop, const Room& room
             hud.detail = cursor + "    " + hud.detail;
             break;
         case Tool::Transform: {
-            constexpr std::array modes{"平移", "旋转", "缩放"};
+            constexpr std::array modes{"平移", "旋转", "缩放", "控制点", "权重"};
             hud.mode = std::string("工坊 · 变换 · ") + modes[static_cast<std::size_t>(workshop.transformMode)];
+            if (workshop.editingSurface() && selected && selected->nurbs) {
+                if (workshop.transformMode == TransformMode::ControlPoint) {
+                    hud.help = gamepad ? "十字键 拉动   B/A 升降   开始键 换点   X 切模式"
+                                       : "WASD 拉动   N/M 升降   . 换点   T 切模式";
+                } else {
+                    hud.help = gamepad ? "十字键 选点   B/A 调权重   开始键 换物体   X 切模式"
+                                       : "WASD 选点   N/M 调权重   . 换物体   T 切模式";
+                }
+                const auto point = workshop.controlPoint;
+                hud.detail += "    第 " + std::to_string(point / 4 + 1) + " 行 " + std::to_string(point % 4 + 1)
+                            + " 列    权重 " + number(selected->nurbs->weights[point], 1);
+                break;
+            }
             if (workshop.transformMode == TransformMode::Rotate) {
                 hud.help = gamepad ? "上下 俯仰   左右 翻滚   B/A 偏航   X 切模式   开始键 选中"
                                    : "W/S 俯仰   A/D 翻滚   N/M 偏航   T 切模式   . 选中";

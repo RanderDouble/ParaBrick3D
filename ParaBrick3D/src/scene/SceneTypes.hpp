@@ -39,10 +39,11 @@ struct Light {
     float intensity{1.0F};
 };
 
-enum class MeshKind { Floor, Cube, Sphere, Cylinder, Cone, Prism, Frustum, Door, Window, Wall, CustomObj };
+enum class MeshKind { Floor, Cube, Sphere, Cylinder, Cone, Prism, Frustum, Door, Window, Wall, CustomObj, Nurbs };
 inline constexpr float doorHeight = 1.32F;
 
 struct ObjMesh;
+struct NurbsSurface;
 
 struct Entity {
     Transform transform;
@@ -51,6 +52,7 @@ struct Entity {
     bool exhibit{};
     std::string customMesh{};
     std::shared_ptr<const ObjMesh> geometry{};
+    std::shared_ptr<NurbsSurface> nurbs{};
 };
 
 struct Room {
