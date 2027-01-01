@@ -84,6 +84,22 @@ CTest 包含 8 项测试：`push_solver`、`headless_smoke`、`render_smoke`（M
 
 构建脚本通过 ARM64 容器工具链生成 `ParaBrick3D/build-arm64/parabrick3d`，部署脚本经 USB ADB 将可执行文件、21 关 JSON、示例 OBJ/MTL 模型与中文字库推送至掌机并配置启动入口。
 
+## 课堂汇报 PPT 复现与自定义
+
+本仓库内含完整可复现的 8 页宽屏（`16:9`）汇报 PPT 生成流程，克隆后即可直接重建或改稿：
+
+1. 安装 Python 依赖：`pip install python-pptx`
+2. 一键重新生成可编辑 PPTX（自动读取 `docs/showcase/raw/` 下的 `1024×768` 实景原图并写入逐页演讲备注）：
+   ```bash
+   python3 docs/scripts/build_slides.py
+   ```
+3. 如需在 Windows 或其他 Linux 环境切换字体，可指定 `--font` 参数：
+   ```bash
+   python3 docs/scripts/build_slides.py --font "Microsoft YaHei" --out docs/ParaBrick3D_课堂汇报.pptx
+   ```
+4. 可使用 `libreoffice --headless --convert-to pdf docs/ParaBrick3D_课堂汇报.pptx` 导出 PDF 用于跨设备放映备份。
+5. 仓库同时内置了自包含的项目级 Agent Skill [`.agents/skills/parabrick-slides/SKILL.md`](.agents/skills/parabrick-slides/SKILL.md)，克隆仓库后 AI 编程助手可直接发现并复用这套改稿、换图与逐页视觉验收流程。
+
 ## 项目目录与文档
 
 | 路径 | 说明 |
@@ -92,9 +108,12 @@ CTest 包含 8 项测试：`push_solver`、`headless_smoke`、`render_smoke`（M
 | [`ParaBrick3D/assets/`](ParaBrick3D/assets/) | 21 关双层 JSON、离线中文字库 `hud_font.bin`、示例 OBJ/MTL 模型 |
 | [`ParaBrick3D/tests/`](ParaBrick3D/tests/) | 8 项单元与集成测试 |
 | [`ParaBrick3D/scripts/`](ParaBrick3D/scripts/) | 中文字库烘焙、ARM64 交叉编译与 ADB 部署脚本 |
+| [`docs/ParaBrick3D_课堂汇报.pptx`](docs/ParaBrick3D_课堂汇报.pptx) | 8 页可编辑课堂汇报 PPT（含逐页演讲备注） |
+| [`docs/scripts/build_slides.py`](docs/scripts/build_slides.py) | 基于仓库实景原图一键重建汇报 PPT 的脚本 |
+| [`.agents/skills/parabrick-slides/`](.agents/skills/parabrick-slides/) | 仓库内置 PPT 制作与验收 Agent Skill（克隆即用） |
 | [`docs/系统设计说明文档.md`](docs/系统设计说明文档.md) | 课程提交用系统设计说明文档 |
 | [`docs/答辩演示与源码问答手册.md`](docs/答辩演示与源码问答手册.md) | 5 分钟课堂演示路线与源码问答索引 |
 | [`docs/AI协同开发记录.md`](docs/AI协同开发记录.md) | 人机协同开发历程、架构决策与排错记录 |
-| [`docs/showcase/`](docs/showcase/) | 8 组 Before / After 高清对比图与 16 张原始渲染帧 |
+| [`docs/showcase/`](docs/showcase/) | 8 组 Before / After 高清对比图与 18 张原始渲染帧 |
 | [`docs/adr/`](docs/adr/) | 架构决策记录（ADR 0001–0007） |
 | [`parabox-research/`](parabox-research/) | 原版机制逆向分析笔记与 C++20 参考求解器 |
