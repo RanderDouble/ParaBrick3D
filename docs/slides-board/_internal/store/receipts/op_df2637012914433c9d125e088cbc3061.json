@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_01_shadow_after",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_01_shadow_after.png",
+    "ok": true,
+    "operation_id": "op_df2637012914433c9d125e088cbc3061",
+    "pages": [
+      "p04"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "c2f0d414b30e2f9fd66b1a3d8c8c33e07f229531103c9fc4dc633a45fbcbc58d",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:49.612603+00:00",
+  "request_hash": "e9c047f3f865f9a3e6b85f4501431621b2c31ed27e9181c47e9b5b049feb3270"
+}

@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_04b_nurbs_before_edit",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_04b_nurbs_before_edit.png",
+    "ok": true,
+    "operation_id": "op_1559bca7c96f48c9829a70a30f553f6c",
+    "pages": [
+      "p05"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "5c772789510e529c9a8b82075258b0558261dca53e1d13ef828f14cb9a05e664",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:49.964867+00:00",
+  "request_hash": "49cc5ef49a0ee1daeb29f7bdbc61065210bdb46bef3e66c89f095ddb8042832d"
+}

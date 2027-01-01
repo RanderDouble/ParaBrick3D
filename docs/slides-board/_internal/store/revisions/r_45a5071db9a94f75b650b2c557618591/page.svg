@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_3057f84f37104c21b9af86eb6d3e8e7e">
+  <rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">ParaBrick 3D</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_e37f2e7cd18642b2a84cb31f2764235d">2026 计算机图形学课程大项目 · 选题三</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_57c9a48c72914398a63b8699db3308cc">纯自研 C++17 / OpenGL ES 3.0</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_4b770f0c93bb4645910e062db036fa1d">双端 3D 递归解谜与关卡工坊</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_016048bd67a34685b0cef70b453dee68">零商用引擎 · Linux PC（1024×768）与 TrimUI Brick Pro ARM64 同源编译</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_3fd2a3e3cd924306a1ccf30fe57c6c00">8,411 行</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a4c9148d889342f68c573b648693bfb3">纯自研 C++17 代码</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_fd96641899c2481aae1e901e805301c6">7/7 + 7/8</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_7df7f57d8bd94e51a8f50e55c0ec84f8">基础全满 · 高级覆盖</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a94dd7239ff540f5925282174d869cf7">21 关</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_48b8e538922f4fd9b912a6faaad38f46">含展厅 · 6 工具工坊</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_7894f2f17f4b452f9e8895802f25e8eb">第 21 关《图形学展厅》实景</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_caf1e36b7bf942d982cdd2c573db8d21">6 体素 · 4 贴图 · OBJ · NURBS · PCF 软阴影</tspan>
+  </text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_c325d674d273430bb77f9e2e6934110c">
+  <defs data-workbench-id="wb_806a172186f0404ea2229237dbf22915"><style data-surface-grammar="true" data-workbench-id="wb_8a043419e351430fb282228740300359">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs><rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">双用途交互式 NURBS 曲面</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_936beada0e57437e857cdd01082943ca">手写 4×4 双二次有理 B 样条：工坊拖拽控制点与有理权重，游玩驱动入口空间能量膜</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_38c0545152554fc1a60943412686f330">工坊 Before：初始双二次曲面与 4×4 控制网</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_bb826c129ddc4643b4aed386069e6f8f">工坊 After：拉扯控制点 + 调节权重 w=4.0</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_02025af5ce6943b0acdfd83ae45a7f23">游玩复用：嵌套箱入口实时波动空间能量膜</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a66251e66d8b4d2284893fc1abcf8b03">标准有理 B 样条数学实现（src/scene/Nurbs.cpp）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_e7e0726720c84bafacf23e29fe4027df">4×4 控制网 · 钳制均匀节点 U=V={0,0,0,0.5,1,1,1}（p=q=2）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_dfa97846dd04446aa26129a27a26774b">Cox-de Boor 求基函数与导数，有理商法则解析求法线</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_27c7900afb354930afce05cc48e40fc6">12×12 细分生成 576 双面三角面</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_24dd1b42a131437688ae35ac2a0d3ae2">单测验证 ΣR=1、凸包性与权重拉近</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_662b94206c61415d8bc993fdf43a3e23">工坊建模 + 游玩视觉双用途复用</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_ad8fc5064bc84885819447c2011961dc">工坊 2 建模第 10 项曲面</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_2d43f9208ff14bdfbc4b49b5bbeccd3d">支持控制点与权重（0.2–5.0），normalMatrix 反变换对齐视角，支持 JSON/OBJ</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a5ad96fe0a9c40bdb8186212b204b7d2">游玩实时正弦驱动控制点</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_2c0f0a27923644d882e9758a38db166b">在嵌套箱入口与秘境大拱门渲染加色波动能量膜</tspan>
+  </text>
+</svg>

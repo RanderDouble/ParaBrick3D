@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_86843ba5539447259ecc2cb6f3af1398">
+  <defs data-workbench-id="wb_e605f4f6f4f749dbaa5fbe1782749b07"><style data-surface-grammar="true" data-workbench-id="wb_3b12e311ebb1494bbcdc773282f9af0e">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="var(--bg)" data-workbench-id="wb_f891d1d77eb14fad901edd066cdccefc" />
+
+  
+  <text x="80" y="76" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.12em" fill="var(--accent)" data-workbench-id="wb_d08d858e2e4b450aa2a1a2a591b4ddbb">08 / AI-ASSISTED ENGINEERING &amp; VERIFICATION</text>
+  <text x="80" y="132" font-family="var(--font-sans)" font-size="42" font-weight="700" fill="var(--ink)" data-workbench-id="wb_c8b37db5ae614b24aabee3c511d50825">AI 协同开发实践与工程验证</text>
+  <text x="80" y="176" font-family="var(--font-sans)" font-size="20" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_475c4842e0d5420a81da14fe95892cb3">围绕课程主题：人定方向与体验验收，多模型分工实现与独立重审，自动化测试兜底</text>
+
+  
+  <rect x="80" y="216" width="570" height="376" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_5e95b544fcc94092a19fcd020392b6a3" />
+  <text x="116" y="286" font-family="var(--font-num)" font-size="44" font-weight="700" fill="var(--accent)" data-workbench-id="wb_cd28cfd44a95403ebb4955406278bd91">01</text>
+  <text x="116" y="340" font-family="var(--font-sans)" font-size="24" font-weight="700" fill="var(--ink)" data-workbench-id="wb_725138238b2c41e4a5ad6207098143fd">架构先行与逆向边界</text>
+  <line x1="116" y1="368" x2="614" y2="368" stroke="var(--line-soft)" stroke-width="1" data-workbench-id="wb_81a7035a65b44b5287c722daeb93b4ef" />
+  <text x="116" y="416" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_c2052a20743e4ab5a01a392b8982d3cb">先沉淀 7 份 ADR（0001–0007），明确</text>
+  <text x="116" y="454" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_94db0467a77d4be1a3f6a885c502ad7b">GLES3、双层 JSON、多级 FBO 与递归规则；</text>
+  <text x="116" y="492" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_87de08b9c74f40bb88b026b7a582a433">用 rea 定向分析原版进出箱边界，</text>
+  <text x="116" y="530" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_3ff673696e9b419bbeb09f4dbd5cddce">构建独立求解器</text>
+
+  <rect x="675" y="216" width="570" height="376" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_599954ab42904ab49670ba72df2da93d" />
+  <text x="711" y="286" font-family="var(--font-num)" font-size="44" font-weight="700" fill="var(--ink)" data-workbench-id="wb_ee65b6d62b3549e480d382447787847c">02</text>
+  <text x="711" y="340" font-family="var(--font-sans)" font-size="24" font-weight="700" fill="var(--ink)" data-workbench-id="wb_cb4c4bd6368d453085b62a2733c82b4a">人机分工与独立重审</text>
+  <line x1="711" y1="368" x2="1209" y2="368" stroke="var(--line-soft)" stroke-width="1" data-workbench-id="wb_0f08ef0ab7cf41d498ec47b5c7c40f69" />
+  <text x="711" y="416" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_90665aa7f6924e3c957cb5d1e4175489">人类把关实机手感与视频评审（纠偏</text>
+  <text x="711" y="454" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_c559646ec4594375ba4e8f5c3ee86505">TrimUI ABXY 键位、指出软阴影偏淡与</text>
+  <text x="711" y="492" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_1b5a1e974ee74493830973f2a2935cec">展厅需求）；主控拆任务并独立重审，</text>
+  <text x="711" y="530" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_a44363cfc86d48c798707812da83c300">编码模型实施自检</text>
+
+  <rect x="1270" y="216" width="570" height="376" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_fecd646ac69c42c69ee6a7601ff544c9" />
+  <text x="1306" y="286" font-family="var(--font-num)" font-size="44" font-weight="700" fill="var(--ink)" data-workbench-id="wb_c16eab49fb354db2b5f83e8c5eab551b">03</text>
+  <text x="1306" y="340" font-family="var(--font-sans)" font-size="24" font-weight="700" fill="var(--ink)" data-workbench-id="wb_bec86cafdd8547f9a4f0dabc9e5a9ff8">机械验证与状态零泄漏</text>
+  <line x1="1306" y1="368" x2="1804" y2="368" stroke="var(--line-soft)" stroke-width="1" data-workbench-id="wb_298b36c5752f4f019cb6349a42d56b30" />
+  <text x="1306" y="416" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_fde2ba97ca604cf6b6c516195d7ab409">全目标开启 -Wall -Wextra 零警告；</text>
+  <text x="1306" y="454" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_e90b664924ad43bb9102d9da8edc0145">真实离屏渲染校验像素差异与</text>
+  <text x="1306" y="492" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_76da307c12814e029d53d559f74af924">GL 状态恢复；关键迭代留存</text>
+  <text x="1306" y="530" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_0dc384f9466548f78b22e9a7ee2f35f5">同机位 Before/After 对比图</text>
+
+  
+  <rect x="80" y="616" width="1760" height="222" rx="var(--radius)" fill="var(--hub-bg)" data-workbench-id="wb_f0fc63c5f7ff4fa38d9f34128b0340eb" />
+  <text x="120" y="662" data-role="chrome" font-family="var(--font-num)" font-size="13" font-weight="700" letter-spacing="0.12em" fill="var(--hub-sub)" data-workbench-id="wb_2b67a5d2ddb6443f9f15f39c9cbc1e1c">VERIFIED ENGINEERING BENCHMARKS</text>
+
+  <text x="120" y="746" font-family="var(--font-num)" font-size="48" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_d683587917954930810093367eb5445e">0 警告</text>
+  <text x="120" y="794" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_e04af651dee245c2a7a15ef00de034fa">PC Debug（-Wall -Wextra）</text>
+
+  <line x1="520" y1="688" x2="520" y2="804" stroke="var(--line)" stroke-width="1.5" data-workbench-id="wb_ae7441c616a34ba58f26699c75680edf" />
+  <text x="560" y="746" font-family="var(--font-num)" font-size="48" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_9d8433f5ce8f4882b2ac6bffc525068a">8 / 8 通过</text>
+  <text x="560" y="794" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_d28bb9718de34fb58762781f09f6b1c0">CTest 全量单元与集成测试</text>
+
+  <line x1="960" y1="688" x2="960" y2="804" stroke="var(--line)" stroke-width="1.5" data-workbench-id="wb_72d8af13d85f4ded876aeab56b02239b" />
+  <text x="1000" y="746" font-family="var(--font-num)" font-size="44" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_ce4e9c6b7e1e4f219d093ed4f7874525">21 关 / 830 步</text>
+  <text x="1000" y="794" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_bf3c283ff9f24cef8488771ad062a316">PushSolver BFS 求解与逐步撤销</text>
+
+  <line x1="1400" y1="688" x2="1400" y2="804" stroke="var(--line)" stroke-width="1.5" data-workbench-id="wb_822c6ef3b59b4bf29907716d17edafc8" />
+  <text x="1440" y="746" font-family="var(--font-num)" font-size="48" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_4c09f7579ce44da99695414f69e2dda2">0 GL 错误</text>
+  <text x="1440" y="794" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_c228ab93d23344608ed7d71ca46bb008">离屏 GLES 3.0 + ARM64 构建通过</text>
+
+  
+  <rect x="80" y="862" width="1760" height="118" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_ff71deae26774779befc9c5978309a55" />
+  <rect x="116" y="901" width="136" height="40" rx="20" fill="var(--accent)" data-workbench-id="wb_c19c8665de124413b74e8c79f43c1720" />
+  <text x="184" y="927" text-anchor="middle" font-family="var(--font-num)" font-size="15" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_6b5d89e6221d45d193f7129305b05056">THANK YOU</text>
+  <text x="278" y="930" font-family="var(--font-sans)" font-size="24" font-weight="700" fill="var(--ink)" data-workbench-id="wb_4268878677cf4499a4728668889a5f80">感谢各位老师与助教指导！欢迎提问与交流</text>
+  <text x="1804" y="929" text-anchor="end" font-family="var(--font-num)" font-size="20" font-weight="600" fill="var(--accent)" data-workbench-id="wb_df786a7e14f14b7598f7948f0d2c9698">github.com/RanderDouble/ParaBrick3D</text>
+
+  
+  <text x="80" y="1028" data-role="chrome" font-family="var(--font-sans)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_7b0f02dccc6640ee9b97f9384b18a9ac">ParaBrick 3D · 2026 计算机图形学课程大项目</text>
+  <text x="1840" y="1028" text-anchor="end" data-role="chrome" font-family="var(--font-num)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_640c7d63e8994110859ace1823760add">08 / 08</text>
+</svg>

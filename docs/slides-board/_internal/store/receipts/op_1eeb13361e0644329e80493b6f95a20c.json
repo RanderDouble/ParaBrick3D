@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_05_fbo_mirror_room",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_05_fbo_mirror_room.png",
+    "ok": true,
+    "operation_id": "op_1eeb13361e0644329e80493b6f95a20c",
+    "pages": [
+      "p03"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "2804954d2aedfd0bc3608ff73ae5cefbea8e1e7c3bc170bbb1366121f7816dde",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:49.278834+00:00",
+  "request_hash": "bbf61a59bd55e8edf8305306fc6ffe302db1dd136d5a9ba6de7a7d1894e8f9c3"
+}

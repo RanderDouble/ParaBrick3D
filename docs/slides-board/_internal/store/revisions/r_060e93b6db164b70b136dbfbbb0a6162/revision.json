@@ -1,0 +1,16 @@
+{
+  "assets": [],
+  "author": "import",
+  "created_at": "2027-01-01T08:51:48.224352+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "核心玩法参考《帕特里克的箱子》，逻辑层用离散网格递归求解器处理进出箱、镜像和自引用防死循环；渲染层用 3 级 512² 离屏 FBO 实时拍出子房间贴到箱顶，同层兄弟箱复用同一张 FBO 省显存。右图第 17 关展示左右镜像房间，相机、移动方向和阴影同步镜像。",
+  "origin": "docs/slides-board/slides/p03.svg",
+  "page_key": "p03",
+  "parent": null,
+  "revision": "r_060e93b6db164b70b136dbfbbb0a6162",
+  "svg_sha256": "2c8e13f4bfba4dab66e09cf8cd81b5550a4b07dd5b72fb1fbf3dfa0a987b7358"
+}

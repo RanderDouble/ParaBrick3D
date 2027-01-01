@@ -1,0 +1,304 @@
+{
+  "op": "commit_working",
+  "receipt": {
+    "committed": true,
+    "committed_pages": [
+      "p02",
+      "p04",
+      "p05",
+      "p06",
+      "p07",
+      "p08"
+    ],
+    "ok": true,
+    "operation_id": "chk_6c0b1967e61b49699b3487d4981711b4",
+    "pages": {
+      "p02": {
+        "added_text": [
+          {
+            "element_id": "wb_f1452bbf4048479aab67b2888e06718c",
+            "text": "输入调度"
+          }
+        ],
+        "changes": {
+          "byte_delta": 896,
+          "elements": {
+            "added": [
+              "wb_1f5bb97b46b642ab8416359f035d8e5a",
+              "wb_3c4b85d9e9844c41814ff1145bc70a16",
+              "wb_483c95a85ee84e13b249a6565571ff38",
+              "wb_6df656c9d1d04d75911636cd13c15c3a",
+              "wb_780f37351b724baead84cc22a4185b20",
+              "wb_be29e17de7af4df3afadf317a1c5a9c2",
+              "wb_f1d123659b2244df97bab9fbc260d8d6",
+              "wb_fbbca676f2064e49a49d23167cb9201d"
+            ],
+            "counts": {
+              "added": 8,
+              "modified": 9,
+              "removed": 0
+            },
+            "modified": [
+              "wb_2c5b760f6f7a4442b448afa2c05ceb26",
+              "wb_40b20d6a48044510bba1eeba0320dd78",
+              "wb_456e4bea09cb4fbbb1e72dd21ca71602",
+              "wb_5279a762b32b4c2d93620b7e81343cf3",
+              "wb_8102c18dc5e14c4abf526afb80ac7bec",
+              "wb_8bc96dfe16824250ba649ac9eac9b3f9",
+              "wb_9a898a9328314c69a91c2742a0202293",
+              "wb_dea763d35e544296a93e00270b85cb95",
+              "wb_fd95433891e14f47b03118158201565b"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": [
+            "wb_2c5b760f6f7a4442b448afa2c05ceb26",
+            "wb_40b20d6a48044510bba1eeba0320dd78",
+            "wb_456e4bea09cb4fbbb1e72dd21ca71602",
+            "wb_5279a762b32b4c2d93620b7e81343cf3",
+            "wb_8102c18dc5e14c4abf526afb80ac7bec",
+            "wb_8bc96dfe16824250ba649ac9eac9b3f9",
+            "wb_dea763d35e544296a93e00270b85cb95",
+            "wb_fd95433891e14f47b03118158201565b"
+          ]
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p02",
+        "revision": "r_bee01550ebef4c42825b2c3a9f86a487"
+      },
+      "p04": {
+        "added_text": [
+          {
+            "element_id": "wb_323a10d115b6414fa16ebfccbf9c5fa4",
+            "text": "BEFORE"
+          },
+          {
+            "element_id": "wb_2071f13905214d15bfbbe8777b59c14e",
+            "text": "AFTER"
+          },
+          {
+            "element_id": "wb_3fc4c3b4600b45b2851e1c7caa325393",
+            "text": "CUTAWAY"
+          },
+          {
+            "element_id": "wb_24cbd592cee841f685a2f1ae33137cd8",
+            "text": "DEPTH24 PCF"
+          },
+          {
+            "element_id": "wb_7813688562f24c3ba7fb19e2b0ed0f99",
+            "text": "TRIPLANAR"
+          },
+          {
+            "element_id": "wb_8bc450a858784211b6d933a5e356dcc3",
+            "text": "INSTANCED"
+          }
+        ],
+        "changes": {
+          "byte_delta": 0,
+          "elements": {
+            "added": [],
+            "counts": {
+              "added": 0,
+              "modified": 3,
+              "removed": 0
+            },
+            "modified": [
+              "wb_3fc4c3b4600b45b2851e1c7caa325393",
+              "wb_b11d4d7c816946fd8c35eb9dae35ee99",
+              "wb_beafaed2c5c449a18f64633fe3e68bf3"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": []
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p04",
+        "revision": "r_6840d52055e24d3480c13399bca6bb5d"
+      },
+      "p05": {
+        "added_text": [],
+        "changes": {
+          "byte_delta": 342,
+          "elements": {
+            "added": [
+              "wb_7b45e44f2632462ba008b8565f2ffaa4",
+              "wb_95dd2cd16c034a088d0bf934e3dfa769",
+              "wb_d51660bd1e49462c94e1e43a0662de0a"
+            ],
+            "counts": {
+              "added": 3,
+              "modified": 5,
+              "removed": 0
+            },
+            "modified": [
+              "wb_2052624b4859426796fcd741231b4a76",
+              "wb_2a85a884f04b4f6aabbbfb04e8b79922",
+              "wb_43d8b2a2f0384e659c67b094a1bcf796",
+              "wb_59c755ef2c1e44c6bfcdd12b45c27195",
+              "wb_a3a948e7f2934cd7aeb88b33e525cf9c"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": [
+            "wb_2052624b4859426796fcd741231b4a76",
+            "wb_43d8b2a2f0384e659c67b094a1bcf796",
+            "wb_a3a948e7f2934cd7aeb88b33e525cf9c"
+          ]
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p05",
+        "revision": "r_c7fc73c598484451a0657fc270534581"
+      },
+      "p06": {
+        "added_text": [
+          {
+            "element_id": "wb_da75400be7f942749762b372b12cbc02",
+            "text": "01"
+          },
+          {
+            "element_id": "wb_562984dfb5b54f7faf94932d1868b1e4",
+            "text": "02"
+          },
+          {
+            "element_id": "wb_83923f6d51c44f61a4d7200e611ca81e",
+            "text": "03"
+          }
+        ],
+        "changes": {
+          "byte_delta": 145,
+          "elements": {
+            "added": [
+              "wb_2cacaddda4b843bdbbc6ec577db30d92"
+            ],
+            "counts": {
+              "added": 1,
+              "modified": 4,
+              "removed": 0
+            },
+            "modified": [
+              "wb_7cca85ea037c4af69683c966771d55df",
+              "wb_7eee2bbdd8504113934aa12bbfc6688f",
+              "wb_9ff243818acd432880dde5065d59bce4",
+              "wb_d737554326c44a279d188e4b39fa10f0"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": []
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p06",
+        "revision": "r_039f0761f26e4f9094b8330e1c55ffc0"
+      },
+      "p07": {
+        "added_text": [
+          {
+            "element_id": "wb_3d35f5406e2942a9bf8db1b567cf19c7",
+            "text": "PLAYABLE GALLERY"
+          },
+          {
+            "element_id": "wb_6b048717735c42178955a41c731faf99",
+            "text": "ARM64 · POWERVR GE8300"
+          }
+        ],
+        "changes": {
+          "byte_delta": 0,
+          "elements": {
+            "added": [],
+            "counts": {
+              "added": 0,
+              "modified": 1,
+              "removed": 0
+            },
+            "modified": [
+              "wb_b27eb50d61d443da878538c1a53e63dd"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": []
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p07",
+        "revision": "r_9271c211685c46c684a7b67e6eaff1a4"
+      },
+      "p08": {
+        "added_text": [
+          {
+            "element_id": "wb_ee65b6d62b3549e480d382447787847c",
+            "text": "02"
+          },
+          {
+            "element_id": "wb_c16eab49fb354db2b5f83e8c5eab551b",
+            "text": "03"
+          },
+          {
+            "element_id": "wb_6b5d89e6221d45d193f7129305b05056",
+            "text": "THANK YOU"
+          }
+        ],
+        "changes": {
+          "byte_delta": 0,
+          "elements": {
+            "added": [],
+            "counts": {
+              "added": 0,
+              "modified": 3,
+              "removed": 0
+            },
+            "modified": [
+              "wb_0dc384f9466548f78b22e9a7ee2f35f5",
+              "wb_76da307c12814e029d53d559f74af924",
+              "wb_e90b664924ad43bb9102d9da8edc0145"
+            ],
+            "removed": []
+          },
+          "image_elements": [],
+          "no_change": false,
+          "notes_changed": false,
+          "svg_changed": true,
+          "text_elements": [
+            "wb_0dc384f9466548f78b22e9a7ee2f35f5",
+            "wb_76da307c12814e029d53d559f74af924",
+            "wb_e90b664924ad43bb9102d9da8edc0145"
+          ]
+        },
+        "committed": true,
+        "no_change": false,
+        "ok": true,
+        "page_key": "p08",
+        "revision": "r_60e01bd5fb0f41038d74aa67f0ac7419"
+      }
+    }
+  },
+  "recorded_at": "2027-01-01T08:53:48.931559+00:00",
+  "request_hash": "9b6f4d0cab848f42f5c651c635552efd71aca7a2797ade30d3cdb2bb7cf4ac55"
+}

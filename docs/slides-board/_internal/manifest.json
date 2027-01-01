@@ -1,0 +1,31 @@
+{
+  "canvas": {
+    "height": 1080,
+    "width": 1920
+  },
+  "input_kind": "page-content-json",
+  "pages": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05",
+    "p06",
+    "p07",
+    "p08"
+  ],
+  "project": "ParaBrick 3D 课堂汇报",
+  "theme": {
+    "applied_at": "2027-01-01T08:51:48.453505+00:00",
+    "density_default": "读",
+    "label": "柔润 Bento",
+    "pack_sha256": "ad2b02028c510f66aadd7f5c6b15b04885bd5f89b6420c50d0236e61eeabc617",
+    "spec_path": "_internal/theme/SPEC.md",
+    "surface_mode": "bento",
+    "template_id": "soft-bento",
+    "theme_id": "soft-bento",
+    "tokens_path": "_internal/theme/tokens.css"
+  },
+  "upstream": null,
+  "version": "planners-board/1"
+}

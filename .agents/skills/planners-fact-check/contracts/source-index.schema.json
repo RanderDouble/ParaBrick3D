@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-index/4.0.0",
+  "title": "Common Source Index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "source_root",
+    "sources"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "source-index/4.0.0",
+      "description": "唯一支持的薄内核来源台账契约版本（血统式三值 provenance、开放 meta 与通用 audit_layer.artifacts[]）；不再兼容 2.0.0 / 2.1.0 / 3.0.0。"
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "sources[].origin.path 的相对根；相对本文件所在目录解析"
+    },
+    "index_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "本文件除去本字段后的规范化内容哈希；供下游派生与事实核查锚定确定的来源登记版本"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "origin",
+          "coverage"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "description": "全局唯一的文件/数据集/已验证分析包标识；全链路安全字符集（不含冒号与斜杠，且禁止 ..），与定性记录级 record_id 严格区分"
+          },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "description": "相对 source_root 的文件路径"
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "原文件内容流式哈希。coverage.status 为 unread 或 excluded 时跳过读盘为 null；其余覆盖状态必填。"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "provenance": {
+            "enum": [
+              "source",
+              "verified_derived",
+              "unverified_summary"
+            ],
+            "description": "血统式来源等级（严格三值）：source=原始输入资料、verified_derived=经分析箱门禁核验且挂链回原始输入的加工产物（仅配对 audit_layer.mode=verified_analysis）、unverified_summary=无原件摘要（仅作线索、严禁作结论证据）。"
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "full",
+                  "partial",
+                  "sampled",
+                  "excluded",
+                  "unread"
+                ],
+                "description": "full / partial / sampled / excluded / unread。partial 与 sampled 须填写 coverage.read_scope 且在 blind_spots[] 登记独立 gap_scope；所有非 full 状态（partial / sampled / excluded / unread）均须填写 reason 与 impact_if_incomplete；unread 与 excluded 跳过读盘与哈希。"
+              },
+              "read_scope": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "已读/已纳入分析的明确范围（与 blind_spots[].gap_scope 严格分离）"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "没读全、排除或未读的原因"
+              },
+              "impact_if_incomplete": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "信息不全、未读或排除会让哪些判断不成立"
+              }
+            }
+          },
+          "audit_layer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "mode"
+            ],
+            "description": "派生审计层或已验证分析层声明。coverage.status 为 unread 或 excluded 时可省略或为 null。",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "source_file",
+                  "audit_companion",
+                  "normalized_table",
+                  "normalized_corpus",
+                  "verified_analysis"
+                ]
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "mode 为 audit_companion / normalized_table / normalized_corpus 时必填（相对本文件目录）；verified_analysis 时可选"
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "derived_from_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "派生层绑定的上游原文件版本哈希"
+              },
+              "snapshot_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "上游已确认快照哈希"
+              },
+              "method": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "提取、转换或分析方法标识，如 pdftotext-layout、planners-quanti-box/v4"
+              },
+              "anchor_marks": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "派生文本里的锚标记，如 '=== PAGE n ==='"
+              },
+              "artifacts": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "通用关联产物清单（mode=verified_analysis 必填非空，其余模式按需声明）；底座统一核验相对路径边界、普通文件实存性、可选非空约束与流式 SHA-256 指纹。",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "sha256"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "non_empty": {
+                      "type": "boolean"
+                    },
+                    "role": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "derived_from_sources": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "minItems": 1,
+                "description": "mode=verified_analysis 必填：所依赖的全部上游原始 source_id 列表",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                }
+              },
+              "upstream_source_index": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "path"
+                ],
+                "description": "可选：跨项目导入 verified_analysis 时指向的上游 source-index.json 规范对象 {path, index_sha256}",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "index_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "upstream_provenance": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "enum": [
+                    "source",
+                    "verified_derived",
+                    "unverified_summary"
+                  ]
+                },
+                "description": "可选：上游原始来源等级快照，用于按最差兜底校核 provenance 上限不可洗白"
+              },
+              "upstream_blind_spots": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "description": "可选：上游必须完整继承的盲区快照",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "gap_scope",
+                    "reason",
+                    "impact"
+                  ],
+                  "properties": {
+                    "source_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gap_scope": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "impact": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "开放扩展元数据：供上游技能自由存放 role、kind、notes、url、evidence_role、analysis_unit、counts、anchors、conflicts、acquisition 等被动业务属性"
+          }
+        }
+      }
+    },
+    "blind_spots": {
+      "type": "array",
+      "description": "未读缺口独立成册；每条必须使用 gap_scope 描述缺口区间并可追溯到 source_id 或全局缺口",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gap_scope",
+          "reason",
+          "impact"
+        ],
+        "properties": {
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gap_scope": {
+            "type": "string",
+            "minLength": 1,
+            "description": "缺的是哪一段/哪些文件/哪些记录（严禁把已读范围 read_scope 抄写至此）"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "impact": {
+            "type": "string",
+            "minLength": 1,
+            "description": "会让哪些判断不成立"
+          }
+        }
+      }
+    }
+  }
+}

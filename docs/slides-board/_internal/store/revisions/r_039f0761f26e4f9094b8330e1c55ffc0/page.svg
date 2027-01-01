@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_7eee2bbdd8504113934aa12bbfc6688f">
+  <defs data-workbench-id="wb_c818468aed64406db5e8cd068855612b"><style data-surface-grammar="true" data-workbench-id="wb_6d66f200f7e646aa82aba9cdcc9e4197">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="var(--bg)" data-workbench-id="wb_e15e7b42fac142588de592e08d0d794a" />
+
+  
+  <text x="80" y="76" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.12em" fill="var(--accent)" data-workbench-id="wb_d1988c637b5243ee96f4c1e28afcdc76">06 / BUILT-IN 6-TOOL WORKSHOP &amp; ZERO-DEP I/O</text>
+  <text x="80" y="132" font-family="var(--font-sans)" font-size="42" font-weight="700" fill="var(--ink)" data-workbench-id="wb_9d1b01a178b44e81b4cdc20b7f20117d">六工具内置工坊、漫游碰撞与零依赖存取</text>
+  <text x="80" y="176" font-family="var(--font-sans)" font-size="20" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_16df7b04804e421f8e9ef739853b1698">PC 与掌机双端全操作覆盖，支持自定义递归关缩放、OBJ/JSON 读写、PNG 截屏与回放</text>
+
+  
+  <rect x="80" y="216" width="516" height="238" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_4836e7837bb241feb0ab2f5a79974a3e" />
+  <rect x="110" y="246" width="40" height="30" rx="10" fill="var(--accent)" data-workbench-id="wb_d0f203f314bf4746bbf8ddf95746f2ab" />
+  <text x="130" y="267" text-anchor="middle" font-family="var(--font-num)" font-size="14" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_da75400be7f942749762b372b12cbc02">01</text>
+  <text x="164" y="269" font-family="var(--font-sans)" font-size="21" font-weight="700" fill="var(--ink)" data-workbench-id="wb_6388501b4cce46819842caab416edbb8">1–5 号建关与建模工具</text>
+  <text x="110" y="318" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_5e695069bb264d3696b405e3c3ccd81a">新建空白递归关、实时调房宽高</text>
+  <text x="110" y="352" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_1b4ee92d6c594f4682300bcaa23fac4b">（3–13 × 3–11）、3D 预览条、</text>
+  <text x="110" y="386" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_60033c4463614508b907a9a79e6220b1">TRS Gizmo、材质与双光源</text>
+
+  <rect x="80" y="479" width="516" height="238" rx="var(--radius)" fill="var(--hub-bg)" data-workbench-id="wb_a2325e4c72ef4f5b907b2506bfb65fbd" />
+  <rect x="110" y="509" width="40" height="30" rx="10" fill="var(--accent)" data-workbench-id="wb_15a6d62218e54e3fb64a5c41bd5ecc7f" />
+  <text x="130" y="530" text-anchor="middle" font-family="var(--font-num)" font-size="14" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_562984dfb5b54f7faf94932d1868b1e4">02</text>
+  <text x="164" y="532" font-family="var(--font-sans)" font-size="18" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_9ff243818acd432880dde5065d59bce4">6 存取：手写 OBJ/MTL + JSON + PNG</text>
+  <text x="110" y="580" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_34864109a17b4842b7abf11473d53196">OBJ 支持负索引与扇形三角化；</text>
+  <text x="110" y="614" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_7e9d7ee497ce4dbc8b3b0a7e649c97b7">整房导出烘焙全物体材质；零依赖</text>
+  <text x="110" y="648" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_8c64578aac1a4b1998cb1782a52bc126">无损 RGBA PNG 与步数回放</text>
+
+  <rect x="80" y="742" width="516" height="238" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_8b2bae9c46874d6f9789f7266eaf1eb6" />
+  <rect x="110" y="772" width="40" height="30" rx="10" fill="var(--hub-bg)" data-workbench-id="wb_798548a07b684af5a9133d48b276e91c" />
+  <text x="130" y="793" text-anchor="middle" font-family="var(--font-num)" font-size="14" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_83923f6d51c44f61a4d7200e611ca81e">03</text>
+  <text x="164" y="795" font-family="var(--font-sans)" font-size="21" font-weight="700" fill="var(--ink)" data-workbench-id="wb_7facfebb0c04482f9e308818c9ac8344">漫游 3D 碰撞与离线中文字库</text>
+  <text x="110" y="844" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_ba70a60d157749e3b2985452961505d4">OrbitCamera 约束焦点范围、防穿地</text>
+  <text x="110" y="878" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_33e94ef5053c447698d5f0a6182b957d">（y ≥ 0.35）及镜像穿墙；490 字</text>
+  <text x="110" y="912" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_2f257323ab844b59b3ae4bfa9421444c">离线图集零字体库依赖</text>
+
+  
+  <rect x="624" y="216" width="1216" height="764" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_adbc793bc6e94f0aabcee8c4f128a307" />
+  <text x="656" y="264" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.10em" fill="var(--ink-3)" data-workbench-id="wb_11a850336b9f41dea835b8292411a527">WORKSHOP LIVE SCREENSHOTS · 1024×768 NATIVE</text>
+
+  
+  <image x="656" y="294" width="568" height="426" href="assets/ac7e39ab8497c59c4f47277fccdb4973508e426aba01cdeca2847ba0e95de1fd.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_e4279b986e454031a6b9d721dddbbd74" />
+  <rect x="656" y="742" width="568" height="202" rx="14" fill="var(--surface-muted)" data-workbench-id="wb_b22485b2536046a19af37c2ef6c539a0" />
+  <rect x="682" y="766" width="84" height="30" rx="10" fill="var(--accent)" data-workbench-id="wb_54510975e98349db9e7222f13daa5c63" />
+  <text x="724" y="786" text-anchor="middle" font-family="var(--font-sans)" font-size="14" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_0afdd33e40ed4c55a3ec98220d2bc124">2 建模</text>
+  <text x="682" y="838" font-family="var(--font-sans)" font-size="19" font-weight="700" fill="var(--ink)" data-workbench-id="wb_fb1b442b12ec4b7e85d7579fee986832">独立视口 10 项 3D 预览条</text>
+  <text x="682" y="878" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_7122a11194df4ed5b8350d90081f9436">含 6 体素 + 门窗墙 + 曲面，选中即实时高亮</text>
+  <text x="682" y="910" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_1eae95ecaaee4e81806bfa0e42f1fbe8">无需外部编辑器即可现场搭建 3D 展品</text>
+
+  
+  <image x="1244" y="294" width="568" height="426" href="assets/563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_20306c7e3fe2477cb42de4f33fad4250" />
+  <rect x="1244" y="742" width="568" height="202" rx="14" fill="var(--surface-muted)" data-workbench-id="wb_2cacaddda4b843bdbbc6ec577db30d92" />
+  <rect x="1270" y="766" width="84" height="30" rx="10" fill="var(--hub-bg)" data-workbench-id="wb_d737554326c44a279d188e4b39fa10f0" />
+  <text x="1312" y="786" text-anchor="middle" font-family="var(--font-sans)" font-size="14" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_7cca85ea037c4af69683c966771d55df">6 存取</text>
+  <text x="1270" y="838" font-family="var(--font-sans)" font-size="19" font-weight="700" fill="var(--ink)" data-workbench-id="wb_6956d404202d4a5d87d2aaab0d7e51bc">实时缩房 10×7 + 导入 OBJ 水晶</text>
+  <text x="1270" y="878" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_537753ef3f814f7b9bbfee28c12b03c3">整房导出 .obj/.mtl，与屏幕上所见严格一致</text>
+  <text x="1270" y="910" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_8f012802efb74348b2e34f66b60a2913">按 Tab 一键回游玩模式立即试玩与回放</text>
+
+  
+  <text x="80" y="1028" data-role="chrome" font-family="var(--font-sans)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_9911c0d1d59842ed9915f4ea60c0937a">ParaBrick 3D · 2026 计算机图形学课程大项目</text>
+  <text x="1840" y="1028" text-anchor="end" data-role="chrome" font-family="var(--font-num)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_53f23daa8d2540b6b2588f6829a0b376">06 / 08</text>
+</svg>

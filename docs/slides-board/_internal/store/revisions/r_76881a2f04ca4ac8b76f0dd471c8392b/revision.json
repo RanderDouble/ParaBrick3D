@@ -1,0 +1,17 @@
+{
+  "assets": [],
+  "author": "model",
+  "created_at": "2027-01-01T08:51:48.564104+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "NURBS 曲面由 89 行 C++17 纯手写，采用双二次钳制节点与 Cox-de Boor 递推和解析法线。左中两图展示在工坊里实时拖拽 4×4 控制网并把有理权重调到 4.0 后曲面与地面投影同步变形；右图展示游玩模式下复用同一曲面内核驱动嵌套箱入口的波动空间能量膜。",
+  "origin": "theme_apply_a24b50b98f44",
+  "page_key": "p05",
+  "parent": "r_da17a82962f64f02acb319d063d54ea9",
+  "revision": "r_76881a2f04ca4ac8b76f0dd471c8392b",
+  "svg_sha256": "e11d3f0f3800ce74df8c71c1c7aaf88d0ccdc14401192f28fc10939237042ba7"
+}

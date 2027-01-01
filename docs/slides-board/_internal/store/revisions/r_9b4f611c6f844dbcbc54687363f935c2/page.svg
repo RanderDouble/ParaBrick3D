@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_a14ce2d5a4934dbb9949b3450811b3a7">
+  <defs data-workbench-id="wb_99518de00ac0400c8c42d0e184b22418"><style data-surface-grammar="true" data-workbench-id="wb_c4daacf5dcad43a7a64c82cd836eba8e">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs><rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">六工具内置工坊、漫游碰撞与零依赖存取</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_d83b83ce17124a728a75ae45f235fbe7">PC 与掌机双端全操作覆盖，支持自定义递归关缩放、OBJ/JSON 读写、PNG 截屏与回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_eaf97a9987344a88ab7b7afcf572fa53">2 建模</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_16c2e42908754e418f2ae288b42afe44">独立视口 10 项 3D 预览条</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_08cc2b18ac53485c81001841b6db7649">含 6 体素 + 门窗墙 + 曲面，选中即实时高亮</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_130c5bca8a994eaa85dc9bfb4ac6a1e1">无需外部编辑器即可现场搭建 3D 展品</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_5a5839982e0140ffa1abcedb5d0c5a7c">6 存取</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_b53918e272a6493a821932d8eee73d8f">实时缩房 10×7 + 导入 OBJ 水晶</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_6b4d351877bc4633b389bb9c53e8fad6">整房导出 .obj/.mtl，与屏幕上所见严格一致</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_6e67e202ec2a4353aabd95446fbf25c2">按 Tab 一键回游玩模式立即试玩与回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_9c64b9e3de0042e2a186783a564a8558">1–5 号建关与建模工具</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a751ee07e1314966bb68a061e114d149">新建空白递归关、实时调房宽高（3–13 × 3–11）、3D 预览条、TRS Gizmo、材质与双光源</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_4bdc88e4ea044c93a51388f14143f141">6 存取：手写 OBJ/MTL + JSON + PNG</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_3ef0f68e9a3a49ffbac0ed5dfb678d88">OBJ 支持负索引与扇形三角化；整房导出烘焙全物体材质；零依赖无损 RGBA PNG 与步数回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_d23d74374fd14d58859c903c0b934100">漫游 3D 碰撞与离线中文字库</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_350506b857bf4bf0a696f651dee92ffa">OrbitCamera 约束焦点范围、防穿地（y ≥ 0.35）及镜像穿墙；490 字离线图集零字体库依赖</tspan>
+  </text>
+</svg>

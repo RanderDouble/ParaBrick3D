@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_07_workshop_file_io",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_07_workshop_file_io.png",
+    "ok": true,
+    "operation_id": "op_c8e9bc95aaa34dc5b6038fbbb588e6bd",
+    "pages": [
+      "p06"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:50.652671+00:00",
+  "request_hash": "f29fcf9bb5dba8316932aa488b6ab8bcf152086027835ebf51580e2a089b2bb2"
+}

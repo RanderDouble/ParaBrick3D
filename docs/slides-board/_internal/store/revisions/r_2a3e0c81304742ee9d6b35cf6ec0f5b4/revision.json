@@ -1,0 +1,16 @@
+{
+  "assets": [],
+  "author": "import",
+  "created_at": "2027-01-01T08:51:48.279088+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "工坊内置 6 大工具：左侧独立视口实时渲染 3D 预览缩略图，支持新建空图后按 WASD 实时缩放房间格子尺寸，并把导入的外部 OBJ、自定义体素、NURBS 曲面和光源一起存进双层 JSON，或一键导出标准 OBJ 和 MTL 文件、保存 PNG 截屏和回放解谜步骤。",
+  "origin": "docs/slides-board/slides/p06.svg",
+  "page_key": "p06",
+  "parent": null,
+  "revision": "r_2a3e0c81304742ee9d6b35cf6ec0f5b4",
+  "svg_sha256": "a8092cbc8b70352f81a2b96fc374521780ef2a7afae5055c1f41e6b68061d22a"
+}

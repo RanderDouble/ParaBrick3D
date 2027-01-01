@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_18b145b0697f4d279e397bac02cb47d7">
+  <defs data-workbench-id="wb_bfecbf5d491a4ed9a666198d199798d6"><style data-surface-grammar="true" data-workbench-id="wb_1149029752e3456b9a9818a1a8c53d4d">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="var(--bg)" data-workbench-id="wb_99253d9bfad04d21b1ada9b79ad68272" />
+
+  
+  <text x="80" y="76" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.12em" fill="var(--accent)" data-workbench-id="wb_fcb264e228954e40816aed9befd16bb0">07 / LEVEL 21 SHOWCASE &amp; EMBEDDED TRIMUI</text>
+  <text x="80" y="132" font-family="var(--font-sans)" font-size="42" font-weight="700" fill="var(--ink)" data-workbench-id="wb_cd86766496be4ead8643a73670681ae5">第 21 关《图形学展厅》与 TrimUI 嵌入式双端</text>
+  <text x="80" y="176" font-family="var(--font-sans)" font-size="20" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_98137e6f6024499cba5892218cf58b92">将全部图形学要素融入真实可玩递归关卡，同源交叉编译运行于 TrimUI Brick Pro</text>
+
+  
+  <rect x="80" y="216" width="866" height="224" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_64dfd6e87b3b40dc96ce046533361756" />
+  <rect x="116" y="244" width="176" height="30" rx="10" fill="var(--accent)" data-workbench-id="wb_ac4ede58c6724f5181e236a501fbeea1" />
+  <text x="204" y="264" text-anchor="middle" font-family="var(--font-num)" font-size="13" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_3d35f5406e2942a9bf8db1b567cf19c7">PLAYABLE GALLERY</text>
+  <text x="116" y="314" font-family="var(--font-sans)" font-size="23" font-weight="700" fill="var(--ink)" data-workbench-id="wb_d6dd532139e44c4f9809c27a0b62dc11">全要素融入真实关卡，而非藏在编辑器里</text>
+  <text x="116" y="356" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_fd5eabfcd6a540678dadb20ac447d6b4">双层 JSON 装饰层沿墙顶与两翼展台陈列全套素材；</text>
+  <text x="116" y="392" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_9d86695a3e074b2b91781397c50fc2e6">环绕侧面自动避让不挡推箱，按 Tab 直接编辑展厅曲面控制点</text>
+
+  <rect x="974" y="216" width="866" height="224" rx="var(--radius)" fill="var(--hub-bg)" data-workbench-id="wb_48bbac3f587f485097e8408d5a2ed477" />
+  <rect x="1010" y="244" width="212" height="30" rx="10" fill="var(--accent)" data-workbench-id="wb_3c45c75a31304608a4fd8173cc9d152d" />
+  <text x="1116" y="264" text-anchor="middle" font-family="var(--font-num)" font-size="13" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_6b048717735c42178955a41c731faf99">ARM64 · POWERVR GE8300</text>
+  <text x="1010" y="314" font-family="var(--font-sans)" font-size="22" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_b27eb50d61d443da878538c1a53e63dd">TrimUI Brick Pro（ARM64 + PowerVR GE8300）真机适配</text>
+  <text x="1010" y="356" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_0102f9b55df64f2f9fe055b8c64b6eb5">Podman ARM64 容器交叉编译 + ADB 一键部署；定位 Xbox 覆盖设备名问题，</text>
+  <text x="1010" y="392" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_8d99e4838deb4dce9de1811a604e4f88">以 gamecontrollerdb.txt 自动校准任天堂 ABXY 丝印与 MENU 退出</text>
+
+  
+  <rect x="80" y="464" width="866" height="516" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_c11af3d917b3436b982005a8e5fa5896" />
+  <image x="217" y="482" width="592" height="444" href="assets/a5d28510899f5a60a36647dbfa9afe83a3633958cf736e2d0e001e93fbc2764a.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_c659240812784930b7074d8795acc21e" />
+  <text x="513" y="958" text-anchor="middle" font-family="var(--font-sans)" font-size="18" font-weight="600" fill="var(--ink)" data-workbench-id="wb_acfbbf20e6df4921b96ed8904fff32f6">主展厅按 [ 一键直达：6 体素 · 4 贴图 · OBJ · 2 座 NURBS 雕塑</text>
+
+  <rect x="974" y="464" width="866" height="516" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_86b015cd7ce14bf794d06b6b0867db5f" />
+  <image x="1111" y="482" width="592" height="444" href="assets/7763cd620d4cd19d3360bb8bc3eebc916d6caf557be4bc8a1ec071f264ef6644.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_bf4a5f1b08f649a2a85868bb728c7beb" />
+  <text x="1407" y="958" text-anchor="middle" font-family="var(--font-sans)" font-size="18" font-weight="600" fill="var(--ink)" data-workbench-id="wb_74ab7b8ec47a4ecb9e6be3679336c7d7">秘境内室 11 步进箱通关：整格大拱门波动能量膜 + 胜利粒子</text>
+
+  
+  <text x="80" y="1028" data-role="chrome" font-family="var(--font-sans)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_d494134c5f48495398435a30c5434825">ParaBrick 3D · 2026 计算机图形学课程大项目</text>
+  <text x="1840" y="1028" text-anchor="end" data-role="chrome" font-family="var(--font-num)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_e1d9c29dafa44cd5aa0b17d1c4d086a3">07 / 08</text>
+</svg>

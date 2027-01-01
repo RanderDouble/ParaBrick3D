@@ -1,0 +1,20 @@
+Planner's Board
+Copyright (C) 2026 阿祖不看 TVC
+
+Author: 阿祖不看 TVC
+Xiaohongshu: 阿祖不看 TVC
+Email: Lawyif@163.com
+Website: https://demyth.info
+
+Canonical project name: Planner's Board
+Skill identifier: planners-board
+
+This project is an open-source, controllable SVG visual canvas and pluggable
+slot-adapter workflow Skill. It includes workflow instructions, validation and
+guardrail scripts, local interactive Workbench surfaces, zero-dependency
+diagram/chart slot bundles, and PPTX/PDF export tooling.
+
+Attribution and source identification may appear in repository documents,
+process HTML pages, review server pages, validation pages, and developer
+workflow surfaces. The Skill does not add project branding to final client
+deliverables by default unless the user explicitly requests it.

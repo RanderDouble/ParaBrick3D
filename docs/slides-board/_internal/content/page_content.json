@@ -1,0 +1,106 @@
+{
+  "pages": [
+    {
+      "chapter": "封面",
+      "content": "2026 计算机图形学课程大项目 · 选题三\n纯自研 C++17 / OpenGL ES 3.0\n双端 3D 递归解谜与关卡工坊\n零商用引擎 · Linux PC（1024×768）与 TrimUI Brick Pro ARM64 同源编译\n8,411 行\n纯自研 C++17 代码\n7/7 + 7/8\n基础全满 · 高级覆盖\n21 关\n含展厅 · 6 工具工坊\n第 21 关《图形学展厅》实景\n6 体素 · 4 贴图 · OBJ · NURBS · PCF 软阴影",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "各位老师好，这是我们的课程大项目 ParaBrick 3D——一款纯自研 C++17 + SDL2 + OpenGL ES 3.0 开发的双端 3D 递归解谜游戏与内置关卡工坊，PC 与 TrimUI Brick Pro 掌机同源运行，不用任何商用或开源游戏引擎。",
+      "page_key": "p01",
+      "source_assets": [
+        "asset_06_gallery_main"
+      ],
+      "title": "ParaBrick 3D"
+    },
+    {
+      "chapter": "架构",
+      "content": "游玩模式与工坊模式共享双层 JSON 场景，渲染与 OBJ 导出共用 RoomGeometry\n平台与应用层 · src/platform · src/app\nSDL2 + EGL/GLES3 · 双端输入校准 · 回放\n玩法与数据层 · src/gameplay\nPushSolver 离散递归推箱 · 镜像/防死循环 · 双层 JSON\n场景与几何层 · src/scene\n6 工具工坊 · 4×4 NURBS · 漫游碰撞 · RoomGeometry 共享\nGLES 3.0 渲染层 · src/renderer\n1024² 软阴影 · maxDepth=3 FBO · 法线贴图 · 虚影墙\n7 / 7\n基础要求全部完成\n7 / 8\n高级要求深度覆盖\n基础要求（35 分封顶全达标）\n6 体素建模 + 门窗墙构件\n手写 OBJ/MTL 与双层 JSON\n4 套法线贴图 + 3D Gizmo TRS\n双光源 + Orbit 相机 + 截屏回放\n高级加分项（7 项落地）\n4×4 有理 NURBS（工坊编辑 + 入口能量膜）\n1024² 3×3 PCF 软阴影\n3 级递归 FBO + 虚影剖切 + 粒子\n漫游碰撞 + TrimUI 掌机与 21 关",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "引擎分四层，总计 8,411 行纯自研代码。两个核心设计：一是游玩和工坊共用同一份双层 JSON 数据，工坊改完按 Tab 直接试玩；二是渲染与 OBJ 导出共用 RoomGeometry 基类，导出的模型和屏幕所见严格一致。右侧对照评分标准，基础 7 项和高级 7 项全部落地。",
+      "page_key": "p02",
+      "source_assets": [],
+      "title": "系统架构与课程要求覆盖"
+    },
+    {
+      "chapter": "核心玩法",
+      "content": "离散网格规则规避连续物理穿模，maxDepth=3 离屏渲染呈现箱中箱与镜像空间\n第 15 关《双套嵌套》：maxDepth=3 多级 FBO 实时渲染箱中箱视窗\n第 17 关《镜中回廊》：左右镜像翻转空间 + 阴影与操控方向一致\n离散递归求解器 PushSolver\n支持连锁推箱、进出嵌套箱、左右镜像、自引用循环终止与无限步撤销回放\nFBO 纹理复用与明度自适应\n预分配 3 组 512² Mipmap FBO，同层兄弟箱复用；按投影占比对数补偿明度\n六面翻滚与稳角穿箱转场\n角色沿底棱 90° 滚转并同步转六面贴图；进出箱 0.20s 稳角交叉淡入防眩晕",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "核心玩法参考《帕特里克的箱子》，逻辑层用离散网格递归求解器处理进出箱、镜像和自引用防死循环；渲染层用 3 级 512² 离屏 FBO 实时拍出子房间贴到箱顶，同层兄弟箱复用同一张 FBO 省显存。右图第 17 关展示左右镜像房间，相机、移动方向和阴影同步镜像。",
+      "page_key": "p03",
+      "source_assets": [
+        "asset_05_fbo_recursive_nest",
+        "asset_05_fbo_mirror_room"
+      ],
+      "title": "递归推箱机制与多级离屏 FBO 视窗"
+    },
+    {
+      "chapter": "渲染管线",
+      "content": "主视角 1024×1024 DEPTH24 + 3×3 PCF 软阴影，配合四套无缝贴图与视线防遮挡\n旧版 b94fdf9：无阴影、顶光偏平\n1024² 3×3 PCF 软阴影 + 斜侧光\n低视角：遮挡前墙自动转为带边线半透明虚影\n1024² 3×3 PCF 实时软阴影\n主视角独立 DEPTH24 Pass，roomBounds 紧包；子 FBO 跳过保掌机帧率；坡度 bias + 1.35 texel PCF 消条纹，镜像转光随动\n4 套 512² 程序化漫反射与法线贴图\n启动纯数学合成石材、地砖、木纹、拉丝金属贴图与法线图；立方体面投影 + 曲面/OBJ 三平面混合（Triplanar）消接缝\n动态虚影剖切与 256 颗实例化粒子\nwallOccludesFloor 沿视线步进检测前墙遮挡，fwidth 逐层边线虚影并剔除共享内面；定长粒子池单次 glDrawArraysInstanced 绘制",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "左图和中间图是改动前真实旧版 b94fdf9 与当前版本的同机位对比：加入 1024×1024 深度图与 3×3 PCF 软阴影并调优斜侧光比后，墙角、主角和木箱的立体投影一眼可见。右图展示低视角前墙自动切换为带边线半透明虚影，同时保留四套纯数学生成的无缝法线贴图质感。",
+      "page_key": "p04",
+      "source_assets": [
+        "asset_01_shadow_before",
+        "asset_01_shadow_after",
+        "asset_03_cutaway_low_ghost"
+      ],
+      "title": "实时软阴影、程序化法线贴图与动态虚影剖切"
+    },
+    {
+      "chapter": "几何曲面",
+      "content": "手写 4×4 双二次有理 B 样条：工坊拖拽控制点与有理权重，游玩驱动入口空间能量膜\n工坊 Before：初始双二次曲面与 4×4 控制网\n工坊 After：拉扯控制点 + 调节权重 w=4.0\n游玩复用：嵌套箱入口实时波动空间能量膜\n标准有理 B 样条数学实现（src/scene/Nurbs.cpp）\n4×4 控制网 · 钳制均匀节点 U=V={0,0,0,0.5,1,1,1}（p=q=2）\nCox-de Boor 求基函数与导数，有理商法则解析求法线\n12×12 细分生成 576 双面三角面\n单测验证 ΣR=1、凸包性与权重拉近\n工坊建模 + 游玩视觉双用途复用\n工坊 2 建模第 10 项曲面\n支持控制点与权重（0.2–5.0），normalMatrix 反变换对齐视角，支持 JSON/OBJ\n游玩实时正弦驱动控制点\n在嵌套箱入口与秘境大拱门渲染加色波动能量膜",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "NURBS 曲面由 89 行 C++17 纯手写，采用双二次钳制节点与 Cox-de Boor 递推和解析法线。左中两图展示在工坊里实时拖拽 4×4 控制网并把有理权重调到 4.0 后曲面与地面投影同步变形；右图展示游玩模式下复用同一曲面内核驱动嵌套箱入口的波动空间能量膜。",
+      "page_key": "p05",
+      "source_assets": [
+        "asset_04b_nurbs_before_edit",
+        "asset_04b_nurbs_after_edit",
+        "asset_04a_membrane_after"
+      ],
+      "title": "双用途交互式 NURBS 曲面"
+    },
+    {
+      "chapter": "内置工坊",
+      "content": "PC 与掌机双端全操作覆盖，支持自定义递归关缩放、OBJ/JSON 读写、PNG 截屏与回放\n2 建模\n独立视口 10 项 3D 预览条\n含 6 体素 + 门窗墙 + 曲面，选中即实时高亮\n无需外部编辑器即可现场搭建 3D 展品\n6 存取\n实时缩房 10×7 + 导入 OBJ 水晶\n整房导出 .obj/.mtl，与屏幕上所见严格一致\n按 Tab 一键回游玩模式立即试玩与回放\n1–5 号建关与建模工具\n新建空白递归关、实时调房宽高（3–13 × 3–11）、3D 预览条、TRS Gizmo、材质与双光源\n6 存取：手写 OBJ/MTL + JSON + PNG\nOBJ 支持负索引与扇形三角化；整房导出烘焙全物体材质；零依赖无损 RGBA PNG 与步数回放\n漫游 3D 碰撞与离线中文字库\nOrbitCamera 约束焦点范围、防穿地（y ≥ 0.35）及镜像穿墙；490 字离线图集零字体库依赖",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "工坊内置 6 大工具：左侧独立视口实时渲染 3D 预览缩略图，支持新建空图后按 WASD 实时缩放房间格子尺寸，并把导入的外部 OBJ、自定义体素、NURBS 曲面和光源一起存进双层 JSON，或一键导出标准 OBJ 和 MTL 文件、保存 PNG 截屏和回放解谜步骤。",
+      "page_key": "p06",
+      "source_assets": [
+        "asset_07_workshop_model10",
+        "asset_07_workshop_file_io"
+      ],
+      "title": "六工具内置工坊、漫游碰撞与零依赖存取"
+    },
+    {
+      "chapter": "综合展示",
+      "content": "将全部图形学要素融入真实可玩递归关卡，同源交叉编译运行于 TrimUI Brick Pro\n主展厅按 [ 一键直达：6 体素 · 4 贴图 · OBJ · 2 座 NURBS 雕塑\n秘境内室 11 步进箱通关：整格大拱门波动能量膜 + 胜利粒子\n全要素融入真实关卡，而非藏在编辑器里\n双层 JSON 装饰层沿墙顶与两翼展台陈列全套素材；环绕侧面自动避让不挡推箱，按 Tab 直接编辑展厅曲面控制点\nTrimUI Brick Pro（ARM64 + PowerVR GE8300）真机适配\nPodman ARM64 容器交叉编译 + ADB 一键部署；定位 Xbox 覆盖设备名问题，以 gamecontrollerdb.txt 自动校准任天堂 ABXY 丝印与 MENU 退出",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "为了让所有技术不只是藏在编辑器菜单里，我们专门做了第 21 关《图形学展厅》：按一次左方括号直达，一屏同时呈现 6 种体素、4 套贴图、OBJ 水晶与石柱、两座大型 NURBS 雕塑，11 步就能推进蓝箱进入秘境看大拱门波动能量膜。同时项目面向指定掌机 TrimUI Brick Pro 完成了 ARM64 交叉编译与实机键位排错。",
+      "page_key": "p07",
+      "source_assets": [
+        "asset_06_gallery_sanctum"
+      ],
+      "title": "第 21 关《图形学展厅》与 TrimUI 嵌入式双端"
+    },
+    {
+      "chapter": "工程总结",
+      "content": "围绕课程主题：人定方向与体验验收，多模型分工实现与独立重审，自动化测试兜底\n架构先行与逆向边界\n先沉淀 7 份 ADR（0001–0007），明确 GLES3、双层 JSON、多级 FBO 与递归规则；用 rea 定向分析原版进出箱边界，构建独立求解器\n人机分工与独立重审\n人类把关实机手感与视频评审（纠偏 TrimUI ABXY 键位、指出软阴影偏淡与展厅需求）；主控拆任务并独立重审，编码模型实施自检\n机械验证与状态零泄漏\n全目标开启 -Wall -Wextra 零警告；真实离屏渲染校验像素差异与 GL 状态恢复；关键迭代留存同机位 Before/After 对比图\n0 警告\nPC Debug（-Wall -Wextra）\n8 / 8 通过\nCTest 全量单元与集成测试\n21 关 / 830 步\nPushSolver BFS 求解与逐步撤销\n0 GL 错误\n离屏 GLES 3.0 + ARM64 构建通过\n感谢各位老师与助教指导！欢迎提问与交流\ngithub.com/RanderDouble/ParaBrick3D",
+      "copy_confirmed": true,
+      "mode": "讲",
+      "notes": "最后总结 AI 协同开发与工程验证：我们用 ADR 和逆向分析先定清边界，编码和独立重审分模型执行，人类负责真机实测与视觉纠偏。最终通过 0 告警编译、8 项 CTest、21 关 830 步 BFS 验证与离屏 GLES 3.0 像素核验。谢谢老师！",
+      "page_key": "p08",
+      "source_assets": [],
+      "title": "AI 协同开发实践与工程验证"
+    }
+  ],
+  "project": "ParaBrick 3D 课堂汇报",
+  "source_assets_path": "_internal/source/source_assets.json",
+  "source_path": "_internal/source/source.json",
+  "unused_assets": {}
+}

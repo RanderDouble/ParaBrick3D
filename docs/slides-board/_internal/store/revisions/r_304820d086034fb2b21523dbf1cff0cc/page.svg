@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_f8bc2c778f6e4e14b99473475ddcf124">
+  <defs data-workbench-id="wb_c8ec3dadfe7b462a853197025a7d59f6"><style data-surface-grammar="true" data-workbench-id="wb_d7203758c0ed452a801df5729ba4e8a4">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs><rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">实时软阴影、程序化法线贴图与动态虚影剖切</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_a1e8cdd57924436e81609cd255202947">主视角 1024×1024 DEPTH24 + 3×3 PCF 软阴影，配合四套无缝贴图与视线防遮挡</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_90bde28a8f0f4995b77c2828a65e1981">旧版 b94fdf9：无阴影、顶光偏平</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a0dfe07cc37d43af8f5d088ce12711a5">1024² 3×3 PCF 软阴影 + 斜侧光</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_6167f445ebb6413f9ff4edf695600c3c">低视角：遮挡前墙自动转为带边线半透明虚影</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_edd999c212ef462689b1e4e5652024cc">1024² 3×3 PCF 实时软阴影</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_49b1553e3daf420eab6026641dd02cdc">主视角独立 DEPTH24 Pass，roomBounds 紧包；子 FBO 跳过保掌机帧率；坡度 bias + 1.35 texel PCF 消条纹，镜像转光随动</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_e9891186ea204ff1b745f85c47889960">4 套 512² 程序化漫反射与法线贴图</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_081533cac1274c9f817ba31c7a80250b">启动纯数学合成石材、地砖、木纹、拉丝金属贴图与法线图；立方体面投影 + 曲面/OBJ 三平面混合（Triplanar）消接缝</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_9ab2ea710e6c4425b85f1e41c8fddb45">动态虚影剖切与 256 颗实例化粒子</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a69c1e1ef37d46fa9ddbf8afb47f9609">wallOccludesFloor 沿视线步进检测前墙遮挡，fwidth 逐层边线虚影并剔除共享内面；定长粒子池单次 glDrawArraysInstanced 绘制</tspan>
+  </text>
+</svg>

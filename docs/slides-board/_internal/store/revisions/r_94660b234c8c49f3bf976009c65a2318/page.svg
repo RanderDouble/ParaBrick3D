@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_0b76d00faf994caebe081b389ba47b2d">
+  <defs data-workbench-id="wb_97bfc178381f40798aa966cf10bc736b"><style data-surface-grammar="true" data-workbench-id="wb_8fd50b1fb5644795851dface2452859b">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs><rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">第 21 关《图形学展厅》与 TrimUI 嵌入式双端</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_323f3c7f78c046f6b249938a9215efa4">将全部图形学要素融入真实可玩递归关卡，同源交叉编译运行于 TrimUI Brick Pro</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a9757e51b6e74ac3994f21ec1e47f3be">主展厅按 [ 一键直达：6 体素 · 4 贴图 · OBJ · 2 座 NURBS 雕塑</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_6255595b65b74097af12aa0056117d94">秘境内室 11 步进箱通关：整格大拱门波动能量膜 + 胜利粒子</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_c9cb3550ccb445428e97d45a769335fb">全要素融入真实关卡，而非藏在编辑器里</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_b03e1773d0494cf4949209efda37082b">双层 JSON 装饰层沿墙顶与两翼展台陈列全套素材；环绕侧面自动避让不挡推箱，按 Tab 直接编辑展厅曲面控制点</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_945d41f0a5894ecdab84fc166d427e1e">TrimUI Brick Pro（ARM64 + PowerVR GE8300）真机适配</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_3caaf94f2cd54a5287e2a17de047a1f3">Podman ARM64 容器交叉编译 + ADB 一键部署；定位 Xbox 覆盖设备名问题，以 gamecontrollerdb.txt 自动校准任天堂 ABXY 丝印与 MENU 退出</tspan>
+  </text>
+</svg>

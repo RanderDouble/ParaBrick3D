@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_01_shadow_before",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_01_shadow_before.png",
+    "ok": true,
+    "operation_id": "op_bd2853d8475547ed84a6822989f504d6",
+    "pages": [
+      "p04"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "5504dec96e24955b75d5308ed7ad27bca847c175f5e6a312332f8613acb318e6",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:49.448641+00:00",
+  "request_hash": "de2a580d5d310d72bd45c6d8cf47ddc1dceb7cef876c1600711ca1264f011adc"
+}

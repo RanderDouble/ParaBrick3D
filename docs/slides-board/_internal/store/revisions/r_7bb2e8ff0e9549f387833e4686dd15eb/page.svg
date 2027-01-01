@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_ce3ea5f6e23240f09354c966ee8549c6">
+  <rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">系统架构与课程要求覆盖</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_779b156c3670449a9bea6b3445f39d73">游玩模式与工坊模式共享双层 JSON 场景，渲染与 OBJ 导出共用 RoomGeometry</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_c87cb98517174d28a18b31a9c7632e1d">平台与应用层 · src/platform · src/app</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_dad24256484a405597fa382cf9ea575b">SDL2 + EGL/GLES3 · 双端输入校准 · 回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_e162e481d53e4e4d8fa75ed068a09557">玩法与数据层 · src/gameplay</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a5b1fac0562548ed95f73ff53b3ff0b9">PushSolver 离散递归推箱 · 镜像/防死循环 · 双层 JSON</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_38fb0ad3fd294bc09a024cb702531013">场景与几何层 · src/scene</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_7e41b379b0404de398ea7965e1831762">6 工具工坊 · 4×4 NURBS · 漫游碰撞 · RoomGeometry 共享</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_cfefd169357d47f7b33417f11fa6a095">GLES 3.0 渲染层 · src/renderer</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_b18c925291cc4a9caa7d1bf3e02de020">1024² 软阴影 · maxDepth=3 FBO · 法线贴图 · 虚影墙</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_a9e133447e244a588a9ffaa599b0f77e">7 / 7</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_8a39dfa5ba894d5f9e7ffda4b573bdd3">基础要求全部完成</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_10e3650088f847d68ea207e66f50328a">7 / 8</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_2e0f24331e6143afbf03226df59dd164">高级要求深度覆盖</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_9df85e29017a45b9b0e1ac42400371e2">基础要求（35 分封顶全达标）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_659bfea76d9047ac9acafa325a0cf880">6 体素建模 + 门窗墙构件</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_ff588c40cb7442f6ab617315bf0296a0">手写 OBJ/MTL 与双层 JSON</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_912aac6f3b4c41f7ac1566b85f1673d6">4 套法线贴图 + 3D Gizmo TRS</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_cdf14f46e3e44532b6e57add10e63288">双光源 + Orbit 相机 + 截屏回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_5c36b34d1f134ab3963bd7296d61481c">高级加分项（7 项落地）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_69e424323c3e4d63b6f6940ab6c661d9">4×4 有理 NURBS（工坊编辑 + 入口能量膜）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_88595f8dd9304ac39185dfb1d6aa540e">1024² 3×3 PCF 软阴影</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_75fa7d401a744ddfab37d92c6e90aa64">3 级递归 FBO + 虚影剖切 + 粒子</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_0a1b4ec625fc4b11867f9ee845445d76">漫游碰撞 + TrimUI 掌机与 21 关</tspan>
+  </text>
+</svg>

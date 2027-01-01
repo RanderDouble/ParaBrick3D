@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_04a_membrane_after",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_04a_membrane_after.png",
+    "ok": true,
+    "operation_id": "op_d6735488cdc6443f9fa4fc91d2ae9f1f",
+    "pages": [
+      "p05"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "2b66de82c8f95aba84afdf91191934d0c6092bb7298d427d170492a51f63efce",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:50.306804+00:00",
+  "request_hash": "a47264958563c64da8a357f8af2fb10e7c29cce6cb81e97b8ef0bd24e512904c"
+}

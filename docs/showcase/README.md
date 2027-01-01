@@ -19,4 +19,4 @@
 
 ## 原始单帧目录
 
-`raw/` 下保留了全部 18 张 `1024×768` 无损 PNG 原始帧（除上表对应帧外，另含 `06_gallery_workshop_nurbs.png` 展厅工坊曲面控制网、`07_workshop_model10.png` 建模 10 项预览条与 `07_workshop_file_io.png` 自建缩房与 `6 存取` 导出实景），供 [docs/scripts/build_slides.py](../scripts/build_slides.py) 直接拼装汇报 PPT 或在演示中单独裁剪使用。
+`raw/` 下保留了全部 18 张 `1024×768` 无损 PNG 原始帧（除上表对应帧外，另含 `06_gallery_workshop_nurbs.png` 展厅工坊曲面控制网、`07_workshop_model10.png` 建模 10 项预览条与 `07_workshop_file_io.png` 自建缩房与 `6 存取` 导出实景），供 [docs/课堂汇报大纲与指引.md](../课堂汇报大纲与指引.md) 配套制作汇报 PPT 或在演示中单独裁剪使用。

@@ -1,0 +1,34 @@
+{
+  "assets": [
+    {
+      "dependencies": [],
+      "element_id": "wb_e4279b986e454031a6b9d721dddbbd74",
+      "path": "assets/ac7e39ab8497c59c4f47277fccdb4973508e426aba01cdeca2847ba0e95de1fd.png",
+      "sha256": "ac7e39ab8497c59c4f47277fccdb4973508e426aba01cdeca2847ba0e95de1fd",
+      "source_path": "docs/slides-board/_internal/store/revisions/r_6930e50a729d4f848e9803a22d384654/assets/ac7e39ab8497c59c4f47277fccdb4973508e426aba01cdeca2847ba0e95de1fd.png",
+      "source_sha256": "ac7e39ab8497c59c4f47277fccdb4973508e426aba01cdeca2847ba0e95de1fd"
+    },
+    {
+      "dependencies": [],
+      "element_id": "wb_20306c7e3fe2477cb42de4f33fad4250",
+      "path": "assets/563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd.png",
+      "sha256": "563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd",
+      "source_path": "docs/slides-board/_internal/store/revisions/r_6930e50a729d4f848e9803a22d384654/assets/563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd.png",
+      "source_sha256": "563e1ef5d634fd779c403f25fd16c40f5b8f73383656862a1eb9c9448727dbbd"
+    }
+  ],
+  "author": "model",
+  "created_at": "2027-01-01T08:53:48.880471+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "工坊内置 6 大工具：左侧独立视口实时渲染 3D 预览缩略图，支持新建空图后按 WASD 实时缩放房间格子尺寸，并把导入的外部 OBJ、自定义体素、NURBS 曲面和光源一起存进双层 JSON，或一键导出标准 OBJ 和 MTL 文件、保存 PNG 截屏和回放解谜步骤。",
+  "origin": "chk_6c0b1967e61b49699b3487d4981711b4",
+  "page_key": "p06",
+  "parent": "r_6930e50a729d4f848e9803a22d384654",
+  "revision": "r_039f0761f26e4f9094b8330e1c55ffc0",
+  "svg_sha256": "4b245461598cfc9806b5d2ab51b9777a38a205fcfce336067b446b0ac447c1ea"
+}

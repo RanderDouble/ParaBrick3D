@@ -1,0 +1,42 @@
+{
+  "assets": [
+    {
+      "dependencies": [],
+      "element_id": "wb_2cf9df73ef93427eb2f566d9176e60ac",
+      "path": "assets/5c772789510e529c9a8b82075258b0558261dca53e1d13ef828f14cb9a05e664.png",
+      "sha256": "5c772789510e529c9a8b82075258b0558261dca53e1d13ef828f14cb9a05e664",
+      "source_path": "docs/slides-board/_internal/source/assets/asset_04b_nurbs_before_edit.png",
+      "source_sha256": "5c772789510e529c9a8b82075258b0558261dca53e1d13ef828f14cb9a05e664"
+    },
+    {
+      "dependencies": [],
+      "element_id": "wb_b6c0137cd45c4f8e8dcd20c11f3073b1",
+      "path": "assets/3456a9dd3025b24934898ae380be439577aedbb1fbcb7ae9e8cfaa984782c0a1.png",
+      "sha256": "3456a9dd3025b24934898ae380be439577aedbb1fbcb7ae9e8cfaa984782c0a1",
+      "source_path": "docs/slides-board/_internal/source/assets/asset_04b_nurbs_after_edit.png",
+      "source_sha256": "3456a9dd3025b24934898ae380be439577aedbb1fbcb7ae9e8cfaa984782c0a1"
+    },
+    {
+      "dependencies": [],
+      "element_id": "wb_d66259002db0403fb4df6779ea70332d",
+      "path": "assets/2b66de82c8f95aba84afdf91191934d0c6092bb7298d427d170492a51f63efce.png",
+      "sha256": "2b66de82c8f95aba84afdf91191934d0c6092bb7298d427d170492a51f63efce",
+      "source_path": "docs/slides-board/_internal/source/assets/asset_04a_membrane_after.png",
+      "source_sha256": "2b66de82c8f95aba84afdf91191934d0c6092bb7298d427d170492a51f63efce"
+    }
+  ],
+  "author": "model",
+  "created_at": "2027-01-01T08:51:51.369107+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "NURBS 曲面由 89 行 C++17 纯手写，采用双二次钳制节点与 Cox-de Boor 递推和解析法线。左中两图展示在工坊里实时拖拽 4×4 控制网并把有理权重调到 4.0 后曲面与地面投影同步变形；右图展示游玩模式下复用同一曲面内核驱动嵌套箱入口的波动空间能量膜。",
+  "origin": "chk_479c74f665f34c469e1d854ce4443a5f",
+  "page_key": "p05",
+  "parent": "r_76881a2f04ca4ac8b76f0dd471c8392b",
+  "revision": "r_bad6cbfcde7544bb8df83062a05df20d",
+  "svg_sha256": "e739ff2c2efe4a812126b1aad5f8f59555f4e48a19cdd1da7d7616d945fe027d"
+}

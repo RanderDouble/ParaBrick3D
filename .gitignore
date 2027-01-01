@@ -29,6 +29,12 @@ __pycache__/
 *.tmp
 *.log
 
+# Planners Board regenerable preview/export caches (keep slides/*.svg and store source)
+docs/slides-board/export_check/
+docs/slides-board/_internal/preview/
+docs/slides-board/_internal/06_board_output/
+docs/slides-board/final_deck.pptx
+
 # IDE / OS
 .vscode/
 .idea/
@@ -36,4 +42,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *~
+.~*
 *.swp

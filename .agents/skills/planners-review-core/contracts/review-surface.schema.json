@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "review-surface/2.0.0",
+  "description": "审阅面契约：Skill 交出自己的入口页面与资产目录，宿主负责显示、serve 资产、落文件、唤醒模型。**契约不表达审阅语义** —— 审什么、能下什么决定、怎么绑版本，全是 Skill 自己的事。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "id",
+    "title",
+    "project_root",
+    "dir",
+    "entry",
+    "wake"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "review-surface/2.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$",
+      "description": "<skill>/<面>，审阅面的逻辑面型标识（用于展示与诊断）。宿主以规范后的 review-surface.json 文件绝对路径作为同一对话内标签与路由的唯一主键：同一路径再次打开刷新原标签（revision 递增、页面重载）；不同路径即使 id 相同也各自占独立标签、互不顶掉。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "人读的面名（tab chip 与页面标题）。"
+    },
+    "description": {
+      "type": "string",
+      "description": "可选的副标题：这个面在审什么。"
+    },
+    "project_root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "相对 surface 文件。宿主做包含性校验时用它：被 serve 的路径与反馈文件都必须落在这棵子树里。"
+    },
+    "dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "相对 surface 文件的目录，是要被 serve 的根。宿主只 serve 这棵树。"
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "description": "dir 里的入口 HTML。"
+    },
+    "feedback": {
+      "type": "string",
+      "minLength": 1,
+      "description": "相对 surface 文件的反馈文件路径。**省略 = 这个面不落反馈文件**（结果只经 wake 回模型）。形状由 Skill 定义，宿主不解释。"
+    },
+    "draft": {
+      "type": "string",
+      "minLength": 1,
+      "description": "相对 surface 文件的**草稿**文件路径。宿主把桥的 `draft` 调用原样落盘到这里。它和 `feedback` 是两回事：`feedback` 是**决定**（人点了提交），`draft` 是**还没提交的草稿** —— 页面拿它做\"刷新不丢\"，模型不当它是收件。省略 = 这个面不做草稿。"
+    },
+    "wake": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "text"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "queue",
+            "steer"
+          ],
+          "description": "唤醒的投递方式（DSH 的 prompt({mode}) 分别落到 agent.followup / agent.steer）。**queue** = 进持久队列（`inbox` 的 `next-turn`），当前回合结束后才作为新回合取走，模型忙碌时会滞留排队。**steer** = 插话（`next-step`），当前回合走到**下一个步骤边界**即取走；会话空闲时立即起新回合取走。**审阅面优先用 steer**，表达「立刻按本次提交处理」并避免同一消息同时显示为已送达与排队中。mode 由 surface 声明，页面仅传递 unit 与可选覆盖文案 text。"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "唤醒时给模型的话。页面提交时可用 `wake({ unit, text })` **整句覆盖**（例如「整套提交」要说的不是「只重出这一页」）；没覆盖时宿主把 `{unit}` 换成页面报上来的单位 id。"
+        }
+      }
+    },
+    "watch": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "可选。相对 surface 文件的一组文件：**它们的 mtime/size 一变，宿主就戳一下页面**（推一条 `review/changed`）。宿主**只看元数据、不看内容**，所以它仍然不知道「什么变了」—— 页面收到戳之后自己去读、自己去 diff。（举例：某个面可以让它盯自己的 `snapshot.json`。）"
+    },
+    "annotate": {
+      "type": "boolean",
+      "description": "可选。为 true 时宿主把 assets/annotate/annotate.js 内联进入口 HTML：人在产物上直接改正文、点选元素、框选区域、选中文字，产出 artifact-annotations/1 写进 feedback。页面可用裸的 {{REVIEW_ANNOTATE}} 独占一行指定注入位置；没有留就在 </body> 前追加。它和「页面自己画审阅 UI」是两回事：这个开关给的是与内容无关的一层。"
+    },
+    "command_backend": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[0-9]+$",
+      "description": "Optional command backend identifier (<backend-name>/<version>). Used only when capabilities declares command; never an executable path."
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "开放数组：声明需要宿主提供哪些通用能力。未知值宿主忽略（前向兼容）。已定义：asset-upload（在 dir 内上传资产）、draft（写入独立草稿文件，须同时声明 draft 路径）、command（须声明受支持的 command_backend）。桥的 capabilities 返回宿主实际支持的交集。"
+    }
+  }
+}

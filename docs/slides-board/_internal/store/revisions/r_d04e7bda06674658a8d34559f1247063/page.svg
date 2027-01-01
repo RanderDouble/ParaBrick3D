@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_29043ba10b0d4634b5b06f0888f80c95">
+  <rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">AI 协同开发实践与工程验证</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_c2d3ef65e0c244799fd40fa4f57ef426">围绕课程主题：人定方向与体验验收，多模型分工实现与独立重审，自动化测试兜底</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_924998fd44174dc6be0ecac1ea0a4319">架构先行与逆向边界</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_40c00cdadb914dc7a66f1f55f90a134b">先沉淀 7 份 ADR（0001–0007），明确 GLES3、双层 JSON、多级 FBO 与递归规则；用 rea 定向分析原版进出箱边界，构建独立求解器</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_fa12662a72214216ba604864d5a4a7d0">人机分工与独立重审</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_9e94b4605880488aa824d1c834b438be">人类把关实机手感与视频评审（纠偏 TrimUI ABXY 键位、指出软阴影偏淡与展厅需求）；主控拆任务并独立重审，编码模型实施自检</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_cea122f9d8e549a7a44ed2a7c0973092">机械验证与状态零泄漏</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_55a617a0c5134bd09a5c9bf78a22483f">全目标开启 -Wall -Wextra 零警告；真实离屏渲染校验像素差异与 GL 状态恢复；关键迭代留存同机位 Before/After 对比图</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_ceba5c0f6cbd4478ad303ea46410ea83">0 警告</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_663182f8e3d5466a97476a59bc894949">PC Debug（-Wall -Wextra）</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_0631870d554e4cd98df53659d4a1d591">8 / 8 通过</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_1bd8cf1bb1bf4fd7943b28a219f25ebc">CTest 全量单元与集成测试</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_c6bd62dcad684c08b42530cc798d866e">21 关 / 830 步</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_d750e845253e4a0d96d1a85f45835532">PushSolver BFS 求解与逐步撤销</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_9bbe68c84b194bfca8c0e1b341b21055">0 GL 错误</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_b1ee402de24d487aabaf572e4efa8f3b">离屏 GLES 3.0 + ARM64 构建通过</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_b44c01303f59410fa815016130edfb29">感谢各位老师与助教指导！欢迎提问与交流</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_7913c50078794fbe8229f60ac63c8049">github.com/RanderDouble/ParaBrick3D</tspan>
+  </text>
+</svg>

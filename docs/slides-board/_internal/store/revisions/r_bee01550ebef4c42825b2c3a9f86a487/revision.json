@@ -1,0 +1,17 @@
+{
+  "assets": [],
+  "author": "model",
+  "created_at": "2027-01-01T08:53:48.774436+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "引擎分四层，总计 8,411 行纯自研代码。两个核心设计：一是游玩和工坊共用同一份双层 JSON 数据，工坊改完按 Tab 直接试玩；二是渲染与 OBJ 导出共用 RoomGeometry 基类，导出的模型和屏幕所见严格一致。右侧对照评分标准，基础 7 项和高级 7 项全部落地。",
+  "origin": "chk_6c0b1967e61b49699b3487d4981711b4",
+  "page_key": "p02",
+  "parent": "r_f2168b1dff1b4e5fa623a796fe776133",
+  "revision": "r_bee01550ebef4c42825b2c3a9f86a487",
+  "svg_sha256": "9d1e4a4b9322667d1817fd0311bbf29559e41847c710c11936f5f24fec08feaa"
+}

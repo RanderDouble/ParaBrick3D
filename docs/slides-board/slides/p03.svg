@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_c264c14572c4499894ed85f4ba8f4496">
+  <defs data-workbench-id="wb_097431f301fd4234b6351dc4c84be395"><style data-surface-grammar="true" data-workbench-id="wb_fb0834e2d8f443089713e685846e8f8f">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="var(--bg)" data-workbench-id="wb_7384b34355b34c3e93c6d91972a398af" />
+
+  
+  <text x="80" y="76" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.12em" fill="var(--accent)" data-workbench-id="wb_e70bc8f4dc5e48d79d6c4ced43f0c67e">03 / RECURSIVE PUZZLE &amp; MULTI-PASS FBO</text>
+  <text x="80" y="132" font-family="var(--font-sans)" font-size="42" font-weight="700" fill="var(--ink)" data-workbench-id="wb_2a7e9fd116ff42438c5f80635be7a34a">递归推箱机制与多级离屏 FBO 视窗</text>
+  <text x="80" y="176" font-family="var(--font-sans)" font-size="20" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_24ce623e50c34505a652c1a1ce4c92ee">离散网格规则规避连续物理穿模，maxDepth=3 离屏渲染呈现箱中箱与镜像空间</text>
+
+  
+  <rect x="80" y="216" width="866" height="556" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_88aaaa9f82cf4a17a0a9413879d05afe" />
+  <image x="193" y="236" width="640" height="480" href="../_internal/store/revisions/r_485a76aecfa448c699b777fc5f161a38/assets/dfac961e09f0ce34a8376ce3e73cf471e1d9822448d7e097dfb954e5ffd76f8d.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_a3031054ed0f48a49f738a4fdc172005" />
+  <text x="513" y="748" text-anchor="middle" font-family="var(--font-sans)" font-size="18" font-weight="600" fill="var(--ink)" data-workbench-id="wb_6a324137c1224f5ea866336621163bc7">第 15 关《双套嵌套》：maxDepth=3 多级 FBO 实时渲染箱中箱视窗</text>
+
+  <rect x="974" y="216" width="866" height="556" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_b39d2752bcc14048af807db9faf3213a" />
+  <image x="1087" y="236" width="640" height="480" href="../_internal/store/revisions/r_485a76aecfa448c699b777fc5f161a38/assets/2804954d2aedfd0bc3608ff73ae5cefbea8e1e7c3bc170bbb1366121f7816dde.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_9ce3408848364e93aac6114acba6b8d6" />
+  <text x="1407" y="748" text-anchor="middle" font-family="var(--font-sans)" font-size="18" font-weight="600" fill="var(--ink)" data-workbench-id="wb_dad76660ce6c436fb4cabb5c678493fc">第 17 关《镜中回廊》：左右镜像翻转空间 + 阴影与操控方向一致</text>
+
+  
+  <rect x="80" y="796" width="570" height="184" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_2fbc7e85b45e46d3a1bf5c059332a874" />
+  <rect x="112" y="824" width="42" height="32" rx="10" fill="var(--accent)" data-workbench-id="wb_d43dbca6b6be488a8a8c6453e671ff56" />
+  <text x="133" y="846" text-anchor="middle" font-family="var(--font-num)" font-size="15" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_d4282e696944444a98e3c763165e9d97">01</text>
+  <text x="168" y="848" font-family="var(--font-sans)" font-size="21" font-weight="700" fill="var(--ink)" data-workbench-id="wb_d583e86b1f3d45659c74cdd094de069c">离散递归求解器 PushSolver</text>
+  <text x="112" y="896" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_978c722f1ff54701bea1ae409207bebd">支持连锁推箱、进出嵌套箱、左右镜像、</text>
+  <text x="112" y="928" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_cd940cf2c9d242048c05c9fdac7e172a">自引用循环终止与无限步撤销回放</text>
+
+  <rect x="675" y="796" width="570" height="184" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_62e7f66fff034f92a43a9f5dfa992cd5" />
+  <rect x="707" y="824" width="42" height="32" rx="10" fill="var(--hub-bg)" data-workbench-id="wb_01f7feb4fb7f47aa8f025292d329992e" />
+  <text x="728" y="846" text-anchor="middle" font-family="var(--font-num)" font-size="15" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_c8a169ea33e0432e8cbecd58d7b2abaf">02</text>
+  <text x="763" y="848" font-family="var(--font-sans)" font-size="21" font-weight="700" fill="var(--ink)" data-workbench-id="wb_3dc04ad5e3a74d19a9df9b3457576970">FBO 纹理复用与明度自适应</text>
+  <text x="707" y="896" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_08ddd17af4db431f9428b25bbf7f7454">预分配 3 组 512² Mipmap FBO，同层兄弟箱</text>
+  <text x="707" y="928" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_1303217323fb4ce2828b90dc78b8af5c">复用；按投影占比对数补偿明度</text>
+
+  <rect x="1270" y="796" width="570" height="184" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_8a409cc051ff44bab64d39391a471cae" />
+  <rect x="1302" y="824" width="42" height="32" rx="10" fill="var(--hub-bg)" data-workbench-id="wb_61215e63befb4214b26997943a920665" />
+  <text x="1323" y="846" text-anchor="middle" font-family="var(--font-num)" font-size="15" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_f8cabf4c46db41a399983cd460a08ff5">03</text>
+  <text x="1358" y="848" font-family="var(--font-sans)" font-size="21" font-weight="700" fill="var(--ink)" data-workbench-id="wb_d7cb8d57634d47edb23382cc75ba8b4d">六面翻滚与稳角穿箱转场</text>
+  <text x="1302" y="896" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_357b9e1411cb4594a7ffde999fb0c774">角色沿底棱 90° 滚转并同步转六面贴图；</text>
+  <text x="1302" y="928" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_c9833912fd174416aeb11b1e3fafb26b">进出箱 0.20s 稳角交叉淡入防眩晕</text>
+
+  
+  <text x="80" y="1028" data-role="chrome" font-family="var(--font-sans)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_045349f56eae406898115ccacd7fee2e">ParaBrick 3D · 2026 计算机图形学课程大项目</text>
+  <text x="1840" y="1028" text-anchor="end" data-role="chrome" font-family="var(--font-num)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_5cb89b894b0c41a5ada7d0c50f220898">03 / 08</text>
+</svg>

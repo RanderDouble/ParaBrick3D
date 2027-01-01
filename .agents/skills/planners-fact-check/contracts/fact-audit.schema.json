@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fact-audit/2.0.0",
+  "title": "Fact Audit",
+  "description": "事实核查报告（fact-audit/2.0.0）：将真实事实偏差与人工保留边界（findings[]）和无害孤儿数字交待（orphan_notes[]）严格分离，去除冗余 blind_spots[] 抄录，强制绑定三处 SHA-256 指纹、显式 surface_id 对账与零 eval 确定性复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "artifact",
+    "source_index",
+    "surface",
+    "findings",
+    "orphan_notes"
+  ],
+  "$defs": {
+    "evidence": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "anchor"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "excerpt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "命中的原文片段"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "derivedCheck": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "reported"
+      ],
+      "description": "衍生算式复算声明：提供 formula 或 op + 操作数与 reported，由脚本零 eval 确定性复算并按末位显示精度与前导位下限核验，严禁自定义 tolerance。",
+      "properties": {
+        "op": {
+          "enum": [
+            "ratio",
+            "pct",
+            "growth",
+            "diff",
+            "sum",
+            "product",
+            null
+          ]
+        },
+        "formula": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numerator": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "denominator": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "values": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "reported": {
+          "type": [
+            "string",
+            "number"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "contract_version": {
+      "const": "fact-audit/2.0.0",
+      "description": "唯一有效契约版本为 fact-audit/2.0.0（fact-audit/1.0.0 与 1.1.0 已彻底退役）。"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "description": "被检查的成品及其原始字节 SHA-256 指纹",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "source_index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "description": "本次核查依据的 source-index/4.0.0 来源台账（gate 直接基于该哈希锚定台账校验盲区完备性）",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "来源台账自身的 index_sha256；gate 门禁下必填非空。"
+        },
+        "read_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "读取来源台账的时间"
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "description": "对应 fact-check surface（fact-surface/2.0.0）产出的预扫结果绑定",
+      "properties": {
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unmatched_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "checker": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "执行独立核查的主体标识（独立子代理 id 或模型名）"
+    },
+    "checked_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "description": "核查发现：真实事实偏差、算式错误、语义漂移、证据缺失或经人工明确确认的保留边界条目；干净成稿为空数组。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "surface",
+          "kind",
+          "verdict"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "surface_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "可选：关联 surface.unmatched_in_sources[] 中的显式孤儿编号 uN"
+          },
+          "surface": {
+            "type": "string",
+            "minLength": 1,
+            "description": "成品中的原句或数字字面（不改写）"
+          },
+          "location": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "section": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "kind": {
+            "enum": [
+              "drifting",
+              "miscalc",
+              "mismatch",
+              "unsourced",
+              "weakened",
+              "strengthened"
+            ],
+            "description": "漂移 / 算错 / 错配（主体·时间·单位）/ 无来源 / 被削弱 / 被加强"
+          },
+          "finding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "具体事实偏差说明"
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          },
+          "check": {
+            "$ref": "#/$defs/derivedCheck"
+          },
+          "verdict": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "accepted_with_caveat",
+              "no_source"
+            ],
+            "description": "gate 门禁下阻断所有 pending / confirmed / no_source，仅允许 human 裁定且附理由的 accepted_with_caveat"
+          },
+          "decided_by": {
+            "enum": [
+              "agent",
+              "human",
+              null
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "confirmed 时写修改动作；accepted_with_caveat 时写人工接受边界的理由"
+          }
+        }
+      }
+    },
+    "orphan_notes": {
+      "type": "array",
+      "description": "孤儿交待：非错误孤儿数字的轻量归类（derived / planned / non_factual），按 surface_id 与 surface.unmatched_in_sources[] 严格 1:1 对账。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "surface_id",
+          "surface",
+          "category"
+        ],
+        "properties": {
+          "surface_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "surface": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "category": {
+            "enum": [
+              "derived",
+              "planned",
+              "non_factual"
+            ],
+            "description": "衍生计算（须经 check 确定性复算通过）/ 规划设定（须写 note）/ 非事实编号（须写 note）"
+          },
+          "check": {
+            "$ref": "#/$defs/derivedCheck"
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "planned 与 non_factual 必填非空说明；derived 可选补充口径说明"
+          }
+        }
+      }
+    }
+  }
+}

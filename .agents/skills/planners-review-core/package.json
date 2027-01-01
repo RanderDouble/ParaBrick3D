@@ -1,0 +1,13 @@
+{
+  "name": "planners-review-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "公共审阅接缝（review-surface/2.0.0 契约、桥、本地宿主与位置信任发现）。",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test evals/test_*.mjs && node evals/run.mjs",
+    "test:python": "python3 -m unittest discover -s evals -p 'test_*.py'"
+  }
+}

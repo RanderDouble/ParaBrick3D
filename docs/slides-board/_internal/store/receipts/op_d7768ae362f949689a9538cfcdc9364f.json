@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_03_cutaway_low_ghost",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_03_cutaway_low_ghost.png",
+    "ok": true,
+    "operation_id": "op_d7768ae362f949689a9538cfcdc9364f",
+    "pages": [
+      "p04"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "0326703006f061a4d5776db61ecfd285c669cd043940cd904e0c42b48ad79a77",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:49.786674+00:00",
+  "request_hash": "29a4e1bcaf49ef40e72e25a899b863358fb73c6b3cbc98c587edd675c8423459"
+}

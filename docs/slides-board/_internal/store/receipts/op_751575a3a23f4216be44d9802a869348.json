@@ -1,0 +1,27 @@
+{
+  "op": "add_asset",
+  "receipt": {
+    "aspect_ratio": 1.333333,
+    "asset_id": "asset_06_gallery_sanctum",
+    "height_px": 768,
+    "mime_type": "image/png",
+    "normalized_path": "_internal/source/assets/asset_06_gallery_sanctum.png",
+    "ok": true,
+    "operation_id": "op_751575a3a23f4216be44d9802a869348",
+    "pages": [
+      "p07"
+    ],
+    "safe_meet_aspect_range": [
+      0.8,
+      2.222
+    ],
+    "safe_slice_aspect_range": [
+      0.889,
+      2.0
+    ],
+    "sha256": "7763cd620d4cd19d3360bb8bc3eebc916d6caf557be4bc8a1ec071f264ef6644",
+    "width_px": 1024
+  },
+  "recorded_at": "2027-01-01T08:51:50.826878+00:00",
+  "request_hash": "f0bc5ddaa2e3a12d9cdc0960f2baa8b76c76cb933d7c7729b140bb40a3c16b5d"
+}

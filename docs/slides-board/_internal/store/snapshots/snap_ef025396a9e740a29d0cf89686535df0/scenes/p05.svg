@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_59c755ef2c1e44c6bfcdd12b45c27195">
+  <defs data-workbench-id="wb_31681409ce0d45db91491e0e57b06af5"><style data-surface-grammar="true" data-workbench-id="wb_eff0288bda144948b409933560a736f2">
+:root {
+  --theme-name: soft-bento;
+  --theme-label: 柔润 Bento;
+  --surface-mode: bento;
+  --density-default: 读;
+  --radius: 18px;
+  --stroke-width: 0px;
+  --bar-radius: 10px;
+  --grid-opacity: 0.6;
+  --node-radius: 18px;
+  --node-stroke-width: 0px;
+  --quadrant-tint-opacity: 0.7;
+
+  --bg: #F2F4F8;
+  --surface: #FFFFFF;
+  --surface-muted: #E6EBF3;
+  --ink: #111827;
+  --ink-2: #4B5563;
+  --ink-3: #5E6573;
+  --line: #334155;
+  --line-soft: #CBD5E1;
+  --accent: #2158DF;
+  --accent-ink: #FFFFFF;
+  --hub-bg: #1E293B;
+  --hub-ink: #FFFFFF;
+  --hub-sub: #CBD5E1;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-num: 'Inter', 'Helvetica Neue', sans-serif;
+  --size-h1: 42px;
+  --size-h2: 24px;
+  --size-body: 16px;
+  --size-caption: 13px;
+}
+</style></defs>
+  <rect x="0" y="0" width="1920" height="1080" fill="var(--bg)" data-workbench-id="wb_fff84cf0d0b645d3a1b2e0c80b96e5b6" />
+
+  
+  <text x="80" y="76" data-role="chrome" font-family="var(--font-num)" font-size="14" font-weight="700" letter-spacing="0.12em" fill="var(--accent)" data-workbench-id="wb_668034e820684eba85fec10e1c85e915">05 / INTERACTIVE RATIONAL NURBS SURFACE</text>
+  <text x="80" y="132" font-family="var(--font-sans)" font-size="42" font-weight="700" fill="var(--ink)" data-workbench-id="wb_fcd28b1ca0bb4372b8ab2b3d9cb9b52e">双用途交互式 NURBS 曲面</text>
+  <text x="80" y="176" font-family="var(--font-sans)" font-size="20" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_dd170908d00b4a5ca49b3cfc8f5460cd">手写 4×4 双二次有理 B 样条：工坊拖拽控制点与有理权重，游玩驱动入口空间能量膜</text>
+
+  
+  <rect x="80" y="216" width="570" height="466" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_c7357d30d4f24a4f96a64f912f9c1d20" />
+  <image x="109" y="236" width="512" height="384" href="assets/5c772789510e529c9a8b82075258b0558261dca53e1d13ef828f14cb9a05e664.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_2cf9df73ef93427eb2f566d9176e60ac" />
+  <text x="365" y="654" text-anchor="middle" font-family="var(--font-sans)" font-size="17" font-weight="600" fill="var(--ink-2)" data-workbench-id="wb_36b76c94f01d4e22841f0ffe5e768510">工坊 Before：初始双二次曲面与 4×4 控制网</text>
+
+  <rect x="675" y="216" width="570" height="466" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_9bf225e5e820425cadf4d776e03a13e8" />
+  <image x="704" y="236" width="512" height="384" href="assets/3456a9dd3025b24934898ae380be439577aedbb1fbcb7ae9e8cfaa984782c0a1.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_b6c0137cd45c4f8e8dcd20c11f3073b1" />
+  <text x="960" y="654" text-anchor="middle" font-family="var(--font-sans)" font-size="17" font-weight="700" fill="var(--accent)" data-workbench-id="wb_834a221f911b4968ab4b1374f3f74d8b">工坊 After：拉扯控制点 + 调节权重 w=4.0</text>
+
+  <rect x="1270" y="216" width="570" height="466" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_4766a09fa69444dd8dca811ad8151781" />
+  <image x="1299" y="236" width="512" height="384" href="assets/2b66de82c8f95aba84afdf91191934d0c6092bb7298d427d170492a51f63efce.png" preserveAspectRatio="xMidYMid meet" data-workbench-id="wb_d66259002db0403fb4df6779ea70332d" />
+  <text x="1555" y="654" text-anchor="middle" font-family="var(--font-sans)" font-size="17" font-weight="600" fill="var(--ink)" data-workbench-id="wb_7b42864c62c54d8ebbb30ad1da0b400c">游玩复用：嵌套箱入口实时波动空间能量膜</text>
+
+  
+  <rect x="80" y="706" width="866" height="274" rx="var(--radius)" fill="var(--hub-bg)" data-workbench-id="wb_636c277f8a0a4a61b206f289f6bccd83" />
+  <text x="116" y="756" font-family="var(--font-sans)" font-size="22" font-weight="700" fill="var(--hub-ink)" data-workbench-id="wb_28afdd77a4824baa8483172d920d9c41">标准有理 B 样条数学实现（src/scene/Nurbs.cpp）</text>
+  <rect x="116" y="776" width="524" height="36" rx="10" fill="var(--accent)" data-workbench-id="wb_2a85a884f04b4f6aabbbfb04e8b79922" />
+  <text x="134" y="800" font-family="var(--font-num)" font-size="16" font-weight="700" fill="var(--accent-ink)" data-workbench-id="wb_76587491233f48fc99e79b792eadf7f6">4×4 控制网 · 钳制均匀节点 U=V={0,0,0,0.5,1,1,1}（p=q=2）</text>
+  <circle cx="122" cy="848" r="3.5" fill="var(--hub-sub)" data-workbench-id="wb_95dd2cd16c034a088d0bf934e3dfa769" />
+  <text x="138" y="854" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_2052624b4859426796fcd741231b4a76">Cox-de Boor 求基函数与导数，有理商法则解析求法线</text>
+  <circle cx="122" cy="886" r="3.5" fill="var(--hub-sub)" data-workbench-id="wb_7b45e44f2632462ba008b8565f2ffaa4" />
+  <text x="138" y="892" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_43d8b2a2f0384e659c67b094a1bcf796">12×12 细分生成 576 双面三角面</text>
+  <circle cx="122" cy="924" r="3.5" fill="var(--hub-sub)" data-workbench-id="wb_d51660bd1e49462c94e1e43a0662de0a" />
+  <text x="138" y="930" font-family="var(--font-sans)" font-size="18" font-weight="400" fill="var(--hub-sub)" data-workbench-id="wb_a3a948e7f2934cd7aeb88b33e525cf9c">单测验证 ΣR=1、凸包性与权重拉近</text>
+
+  <rect x="974" y="706" width="866" height="274" rx="var(--radius)" fill="var(--surface)" stroke="var(--line-soft)" stroke-width="var(--stroke-width)" data-workbench-id="wb_84e55a213e6d4afe88b7e8e2aa1977cb" />
+  <text x="1010" y="756" font-family="var(--font-sans)" font-size="22" font-weight="700" fill="var(--ink)" data-workbench-id="wb_24c1d766a6af409aa0bc1ebe88679215">工坊建模 + 游玩视觉双用途复用</text>
+
+  <rect x="1010" y="778" width="794" height="84" rx="14" fill="var(--surface-muted)" data-workbench-id="wb_07d300a467a440bda9e3a7d0347f35a5" />
+  <text x="1034" y="812" font-family="var(--font-sans)" font-size="17" font-weight="700" fill="var(--accent)" data-workbench-id="wb_1383bd65e24a4a7ebd111d41ab106fb3">工坊 2 建模第 10 项曲面</text>
+  <text x="1244" y="812" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink)" data-workbench-id="wb_220a14ca243d4f5796804273af4dc61b">支持控制点与权重（0.2–5.0），normalMatrix</text>
+  <text x="1034" y="844" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_c05f175ec728495bb77a263aad523557">反变换对齐视角，支持 JSON/OBJ</text>
+
+  <rect x="1010" y="876" width="794" height="84" rx="14" fill="var(--surface-muted)" data-workbench-id="wb_b9965f90f48a4e04908c9368c73ef4a2" />
+  <text x="1034" y="910" font-family="var(--font-sans)" font-size="17" font-weight="700" fill="var(--hub-bg)" data-workbench-id="wb_ad9d970898444507a370599b1bebf316">游玩实时正弦驱动控制点</text>
+  <text x="1244" y="910" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink)" data-workbench-id="wb_addb1dcbb3464032bcd20b205abb2693">在嵌套箱入口与秘境大拱门渲染</text>
+  <text x="1034" y="942" font-family="var(--font-sans)" font-size="17" font-weight="400" fill="var(--ink-2)" data-workbench-id="wb_cc6c1661e92241dcbebb5a7bcb5213a7">加色波动能量膜</text>
+
+  
+  <text x="80" y="1028" data-role="chrome" font-family="var(--font-sans)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_219787efbc37482f9517ce70d39a4d94">ParaBrick 3D · 2026 计算机图形学课程大项目</text>
+  <text x="1840" y="1028" text-anchor="end" data-role="chrome" font-family="var(--font-num)" font-size="15" font-weight="600" fill="var(--ink-3)" data-workbench-id="wb_da6407030fdc413482a0833506753b64">05 / 08</text>
+</svg>

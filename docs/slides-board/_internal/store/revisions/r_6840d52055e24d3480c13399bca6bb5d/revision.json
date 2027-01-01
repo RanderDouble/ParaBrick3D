@@ -1,0 +1,42 @@
+{
+  "assets": [
+    {
+      "dependencies": [],
+      "element_id": "wb_b4c765f1b0474f3db7143b87edfc4dbb",
+      "path": "assets/5504dec96e24955b75d5308ed7ad27bca847c175f5e6a312332f8613acb318e6.png",
+      "sha256": "5504dec96e24955b75d5308ed7ad27bca847c175f5e6a312332f8613acb318e6",
+      "source_path": "docs/slides-board/_internal/store/revisions/r_31b4d9beddfa405b8c27e3ace13a0e97/assets/5504dec96e24955b75d5308ed7ad27bca847c175f5e6a312332f8613acb318e6.png",
+      "source_sha256": "5504dec96e24955b75d5308ed7ad27bca847c175f5e6a312332f8613acb318e6"
+    },
+    {
+      "dependencies": [],
+      "element_id": "wb_44c215b4fef74033b6a2cf3acc5f2083",
+      "path": "assets/c2f0d414b30e2f9fd66b1a3d8c8c33e07f229531103c9fc4dc633a45fbcbc58d.png",
+      "sha256": "c2f0d414b30e2f9fd66b1a3d8c8c33e07f229531103c9fc4dc633a45fbcbc58d",
+      "source_path": "docs/slides-board/_internal/store/revisions/r_31b4d9beddfa405b8c27e3ace13a0e97/assets/c2f0d414b30e2f9fd66b1a3d8c8c33e07f229531103c9fc4dc633a45fbcbc58d.png",
+      "source_sha256": "c2f0d414b30e2f9fd66b1a3d8c8c33e07f229531103c9fc4dc633a45fbcbc58d"
+    },
+    {
+      "dependencies": [],
+      "element_id": "wb_039f4ee4ee9e41788c53d542a4e32c21",
+      "path": "assets/0326703006f061a4d5776db61ecfd285c669cd043940cd904e0c42b48ad79a77.png",
+      "sha256": "0326703006f061a4d5776db61ecfd285c669cd043940cd904e0c42b48ad79a77",
+      "source_path": "docs/slides-board/_internal/store/revisions/r_31b4d9beddfa405b8c27e3ace13a0e97/assets/0326703006f061a4d5776db61ecfd285c669cd043940cd904e0c42b48ad79a77.png",
+      "source_sha256": "0326703006f061a4d5776db61ecfd285c669cd043940cd904e0c42b48ad79a77"
+    }
+  ],
+  "author": "model",
+  "created_at": "2027-01-01T08:53:48.811523+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "左图和中间图是改动前真实旧版 b94fdf9 与当前版本的同机位对比：加入 1024×1024 深度图与 3×3 PCF 软阴影并调优斜侧光比后，墙角、主角和木箱的立体投影一眼可见。右图展示低视角前墙自动切换为带边线半透明虚影，同时保留四套纯数学生成的无缝法线贴图质感。",
+  "origin": "chk_6c0b1967e61b49699b3487d4981711b4",
+  "page_key": "p04",
+  "parent": "r_31b4d9beddfa405b8c27e3ace13a0e97",
+  "revision": "r_6840d52055e24d3480c13399bca6bb5d",
+  "svg_sha256": "7b362412e513d20bbdfc5553459aef7de2b986c9007c0312ed1c6f86b760077b"
+}

@@ -1,0 +1,99 @@
+{
+  "slot_id": "arch_layers",
+  "engine": "diagram",
+  "mode": "讲",
+  "spec": {
+    "slot_id": "arch_layers",
+    "engine": "diagram",
+    "mode": "anchored",
+    "density": "讲",
+    "canvas": {
+      "width": 1920,
+      "height": 1080
+    },
+    "nodes": [
+      {
+        "id": "platform",
+        "role": "muted",
+        "shape": "rect",
+        "cx": 592,
+        "cy": 356,
+        "w": 920,
+        "h": 114,
+        "label": "平台与应用层 · src/platform · src/app",
+        "sublabel": "SDL2 + EGL/GLES3 · 双端输入校准 · 回放",
+        "labelSize": 22,
+        "subSize": 17
+      },
+      {
+        "id": "gameplay",
+        "role": "muted",
+        "shape": "rect",
+        "cx": 592,
+        "cy": 530,
+        "w": 920,
+        "h": 114,
+        "label": "玩法与数据层 · src/gameplay",
+        "sublabel": "PushSolver 离散递归推箱 · 镜像/防死循环 · 双层 JSON",
+        "labelSize": 22,
+        "subSize": 17
+      },
+      {
+        "id": "scene",
+        "role": "hub",
+        "shape": "rect",
+        "cx": 592,
+        "cy": 704,
+        "w": 920,
+        "h": 114,
+        "label": "场景与几何层 · src/scene",
+        "sublabel": "6 工具工坊 · 4×4 NURBS · 漫游碰撞 · RoomGeometry 共享",
+        "labelSize": 22,
+        "subSize": 17
+      },
+      {
+        "id": "renderer",
+        "role": "accent",
+        "shape": "rect",
+        "cx": 592,
+        "cy": 878,
+        "w": 920,
+        "h": 114,
+        "label": "GLES 3.0 渲染层 · src/renderer",
+        "sublabel": "1024² 软阴影 · maxDepth=3 FBO · 法线贴图 · 虚影墙",
+        "labelSize": 22,
+        "subSize": 17
+      }
+    ],
+    "edges": [
+      {
+        "from": "platform",
+        "to": "gameplay",
+        "fromAnchor": "bottom",
+        "toAnchor": "top",
+        "label": "输入调度",
+        "labelSize": 14,
+        "labelDx": 78
+      },
+      {
+        "from": "gameplay",
+        "to": "scene",
+        "fromAnchor": "bottom",
+        "toAnchor": "top",
+        "label": "双层 JSON",
+        "labelSize": 14,
+        "labelDx": 82
+      },
+      {
+        "from": "scene",
+        "to": "renderer",
+        "fromAnchor": "bottom",
+        "toAnchor": "top",
+        "label": "RoomGeometry",
+        "labelSize": 14,
+        "labelDx": 96,
+        "accent": true
+      }
+    ]
+  }
+}

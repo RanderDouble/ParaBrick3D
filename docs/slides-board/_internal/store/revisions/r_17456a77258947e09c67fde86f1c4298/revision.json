@@ -1,0 +1,17 @@
+{
+  "assets": [],
+  "author": "model",
+  "created_at": "2027-01-01T08:51:48.515248+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "各位老师好，这是我们的课程大项目 ParaBrick 3D——一款纯自研 C++17 + SDL2 + OpenGL ES 3.0 开发的双端 3D 递归解谜游戏与内置关卡工坊，PC 与 TrimUI Brick Pro 掌机同源运行，不用任何商用或开源游戏引擎。",
+  "origin": "theme_apply_a24b50b98f44",
+  "page_key": "p01",
+  "parent": "r_45a5071db9a94f75b650b2c557618591",
+  "revision": "r_17456a77258947e09c67fde86f1c4298",
+  "svg_sha256": "a67f5bd2d4a099dfbf933af9afb23a805cbea09240dd58eaf931f890e922e5b5"
+}

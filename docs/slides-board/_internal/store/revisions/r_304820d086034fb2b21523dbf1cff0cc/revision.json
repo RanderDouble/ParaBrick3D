@@ -1,0 +1,17 @@
+{
+  "assets": [],
+  "author": "model",
+  "created_at": "2027-01-01T08:51:48.552135+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "左图和中间图是改动前真实旧版 b94fdf9 与当前版本的同机位对比：加入 1024×1024 深度图与 3×3 PCF 软阴影并调优斜侧光比后，墙角、主角和木箱的立体投影一眼可见。右图展示低视角前墙自动切换为带边线半透明虚影，同时保留四套纯数学生成的无缝法线贴图质感。",
+  "origin": "theme_apply_a24b50b98f44",
+  "page_key": "p04",
+  "parent": "r_37a04e1df5a146b7814e0152fbdc66e5",
+  "revision": "r_304820d086034fb2b21523dbf1cff0cc",
+  "svg_sha256": "50bbc52c72b4128a6fdd44b58be07b913caf73f027de06bbb7cb138e06f67efa"
+}

@@ -1,0 +1,17 @@
+{
+  "assets": [],
+  "author": "model",
+  "created_at": "2027-01-01T08:51:48.589087+00:00",
+  "human_asset_ledger": {},
+  "human_text_ledger": {
+    "authorized_rewrites": {},
+    "deleted": {},
+    "edits": {}
+  },
+  "notes": "为了让所有技术不只是藏在编辑器菜单里，我们专门做了第 21 关《图形学展厅》：按一次左方括号直达，一屏同时呈现 6 种体素、4 套贴图、OBJ 水晶与石柱、两座大型 NURBS 雕塑，11 步就能推进蓝箱进入秘境看大拱门波动能量膜。同时项目面向指定掌机 TrimUI Brick Pro 完成了 ARM64 交叉编译与实机键位排错。",
+  "origin": "theme_apply_a24b50b98f44",
+  "page_key": "p07",
+  "parent": "r_163dda3094614e2aa8519fe9f2dcaa37",
+  "revision": "r_94660b234c8c49f3bf976009c65a2318",
+  "svg_sha256": "86d39fc102cac5e8b5bfe8b22083c5224ccfda55f0460282c9e58e70b6c67615"
+}

@@ -84,21 +84,28 @@ CTest 包含 8 项测试：`push_solver`、`headless_smoke`、`render_smoke`（M
 
 构建脚本通过 ARM64 容器工具链生成 `ParaBrick3D/build-arm64/parabrick3d`，部署脚本经 USB ADB 将可执行文件、21 关 JSON、示例 OBJ/MTL 模型与中文字库推送至掌机并配置启动入口。
 
-## 课堂汇报 PPT 复现与自定义
+## 课堂汇报 PPT 制作流程与内置 Skill
 
-本仓库内含完整可复现的 8 页宽屏（`16:9`）汇报 PPT 生成流程，克隆后即可直接重建或改稿：
+本仓库完整收纳了 8 页宽屏（`16:9`）汇报 PPT 的源画布工程（[`docs/slides-board/`](docs/slides-board/)）、大纲指引（[`docs/课堂汇报大纲与指引.md`](docs/课堂汇报大纲与指引.md)）以及所用的开源工作流 Skill **[`planners-board`](.agents/skills/planners-board/SKILL.md)**（连同其运行依赖的同级模组 `planners-review-core` 与 `planners-fact-check` 一并随仓打包，保留原作者署名与 AGPL-3.0 许可文件），克隆仓库后无需额外拉取外部 Skill 即可直接复现、改字、换肤或重新导出 PPTX：
 
-1. 安装 Python 依赖：`pip install python-pptx`
-2. 一键重新生成可编辑 PPTX（自动读取 `docs/showcase/raw/` 下的 `1024×768` 实景原图并写入逐页演讲备注）：
+1. **安装 Python 依赖**（Python 3.10+）：
    ```bash
-   python3 docs/scripts/build_slides.py
+   pip install -r .agents/skills/planners-board/scripts/requirements.txt
+   playwright install chromium   # 仅首次本地渲染 PNG 预览时需要
    ```
-3. 如需在 Windows 或其他 Linux 环境切换字体，可指定 `--font` 参数：
+2. **校验画布与渲染预览**：
    ```bash
-   python3 docs/scripts/build_slides.py --font "Microsoft YaHei" --out docs/ParaBrick3D_课堂汇报.pptx
+   python3 .agents/skills/planners-board/scripts/board.py check docs/slides-board
    ```
-4. 可使用 `libreoffice --headless --convert-to pdf docs/ParaBrick3D_课堂汇报.pptx` 导出 PDF 用于跨设备放映备份。
-5. 仓库同时内置了自包含的项目级 Agent Skill [`.agents/skills/parabrick-slides/SKILL.md`](.agents/skills/parabrick-slides/SKILL.md)，克隆仓库后 AI 编程助手可直接发现并复用这套改稿、换图与逐页视觉验收流程。
+3. **打开浏览器交互工作台**（支持所见即所得改字、批注与一键换肤，内置 `soft-bento` / `editorial-wireframe` / `dark-cockpit` 主题）：
+   ```bash
+   python3 .agents/skills/planners-board/scripts/board.py review docs/slides-board
+   ```
+4. **导出可编辑 PPTX / PDF**：
+   ```bash
+   python3 .agents/skills/planners-board/scripts/board.py export docs/slides-board --format pptx
+   ```
+   导出文件可直接覆盖更新 [`docs/ParaBrick3D_课堂汇报.pptx`](docs/ParaBrick3D_课堂汇报.pptx)；使用支持 `.agents/skills/` 发现的 AI 编程助手克隆本仓库时，也会自动加载 `planners-board` Skill 协助续改。
 
 ## 项目目录与文档
 
@@ -108,9 +115,10 @@ CTest 包含 8 项测试：`push_solver`、`headless_smoke`、`render_smoke`（M
 | [`ParaBrick3D/assets/`](ParaBrick3D/assets/) | 21 关双层 JSON、离线中文字库 `hud_font.bin`、示例 OBJ/MTL 模型 |
 | [`ParaBrick3D/tests/`](ParaBrick3D/tests/) | 8 项单元与集成测试 |
 | [`ParaBrick3D/scripts/`](ParaBrick3D/scripts/) | 中文字库烘焙、ARM64 交叉编译与 ADB 部署脚本 |
-| [`docs/ParaBrick3D_课堂汇报.pptx`](docs/ParaBrick3D_课堂汇报.pptx) | 8 页可编辑课堂汇报 PPT（含逐页演讲备注） |
-| [`docs/scripts/build_slides.py`](docs/scripts/build_slides.py) | 基于仓库实景原图一键重建汇报 PPT 的脚本 |
-| [`.agents/skills/parabrick-slides/`](.agents/skills/parabrick-slides/) | 仓库内置 PPT 制作与验收 Agent Skill（克隆即用） |
+| [`docs/ParaBrick3D_课堂汇报.pptx`](docs/ParaBrick3D_课堂汇报.pptx) | 8 页可编辑课堂汇报 PPT（`soft-bento` 柔润 Bento 主题，含演讲备注） |
+| [`docs/slides-board/`](docs/slides-board/) | `planners-board` 源工程（SVG 画布、原生矢量插槽与素材清单） |
+| [`.agents/skills/planners-board/`](.agents/skills/planners-board/) | 随仓附带的 `planners-board` 开源工作流 Skill（克隆即用） |
+| [`docs/课堂汇报大纲与指引.md`](docs/课堂汇报大纲与指引.md) | 5 分钟 8 页课堂汇报逐页大纲、配图清单与视觉制作指引 |
 | [`docs/系统设计说明文档.md`](docs/系统设计说明文档.md) | 课程提交用系统设计说明文档 |
 | [`docs/答辩演示与源码问答手册.md`](docs/答辩演示与源码问答手册.md) | 5 分钟课堂演示路线与源码问答索引 |
 | [`docs/AI协同开发记录.md`](docs/AI协同开发记录.md) | 人机协同开发历程、架构决策与排错记录 |

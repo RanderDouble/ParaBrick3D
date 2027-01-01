@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" data-workbench-id="wb_fa3d24983b744a9483850ca995f5cbf9">
+  <rect id="bg" data-workbench-id="bg" x="0" y="0" width="1920" height="1080" fill="#FFFFFF" />
+  <text id="title" data-workbench-id="title" x="80" y="110" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="44" font-weight="700" fill="#111827">递归推箱机制与多级离屏 FBO 视窗</text>
+  <text id="body" data-workbench-id="body" x="80" y="190" font-family="'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', sans-serif" font-size="24" fill="#374151">
+    <tspan x="80" dy="0" data-workbench-id="wb_ecfdf0ce331a49d8ac9e047c603fa651">离散网格规则规避连续物理穿模，maxDepth=3 离屏渲染呈现箱中箱与镜像空间</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_0480c8d249e44979ab56121a63b4e0df">第 15 关《双套嵌套》：maxDepth=3 多级 FBO 实时渲染箱中箱视窗</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_ecd48bb659274ab89cf0ced31e1ebbf0">第 17 关《镜中回廊》：左右镜像翻转空间 + 阴影与操控方向一致</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_d7d0d61004714891b1a06de4987f86a6">离散递归求解器 PushSolver</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_1663a0f71984485fa2381bba23c6e228">支持连锁推箱、进出嵌套箱、左右镜像、自引用循环终止与无限步撤销回放</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_1d526b07ecca4da7b28a0feee39a44d9">FBO 纹理复用与明度自适应</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_f2961b4a0b804e3eb8f1bfdbd255937a">预分配 3 组 512² Mipmap FBO，同层兄弟箱复用；按投影占比对数补偿明度</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_45e6315fb042459f97dca42c63307d33">六面翻滚与稳角穿箱转场</tspan>
+    <tspan x="80" dy="36" data-workbench-id="wb_e92bbeed3bc142e0a8f01f4a781ee0b4">角色沿底棱 90° 滚转并同步转六面贴图；进出箱 0.20s 稳角交叉淡入防眩晕</tspan>
+  </text>
+</svg>
