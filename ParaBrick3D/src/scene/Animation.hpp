@@ -50,6 +50,12 @@ public:
     std::optional<Passage> passage;
     float membranePhase{};
 
+    bool moving() const {
+        return passage || std::any_of(motions_.begin(), motions_.end(), [](const auto& motion) {
+            return motion.elapsed < motion.duration;
+        });
+    }
+
     void advance(float seconds) {
         membranePhase = std::fmod(membranePhase + 2.4F * seconds, 6.283185307F);
         for (auto& motion : motions_) motion.elapsed += seconds;

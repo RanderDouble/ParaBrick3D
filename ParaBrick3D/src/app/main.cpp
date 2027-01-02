@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <cstdlib>
+#include <deque>
 #include <iomanip>
 #include <iostream>
 #include <optional>
@@ -125,7 +126,7 @@ public:
             const Input input = window_.pollInput();
             if (input.quit) return;
             if (wasGamepad != window_.usingGamepad()) updateHud();
-            for (const Action action : input.actions) handle(action);
+            for (const auto event : input.actions) handle(event.action, event.repeat);
             if (!animation_.passage) {
                 camera_.orbit(-input.orbitX * 0.008F, input.orbitY * 0.008F);
                 camera_.pan(input.panX, input.panY, Window::height);
@@ -163,6 +164,7 @@ private:
     std::string toast_;
     float toastTime_{};
     std::vector<Vec> replay_;
+    std::deque<Action> pendingMoves_;
     float replayDelay_{};
 
     void notify(std::string message) {
@@ -279,6 +281,11 @@ private:
             toast_.clear();
             hud_.toast.clear();
         }
+        if (!pendingMoves_.empty() && !animation_.moving()) {
+            const auto action = pendingMoves_.front();
+            pendingMoves_.pop_front();
+            handle(action);
+        }
         if (replay_.empty() || (replayDelay_ -= seconds) > 0) return;
         const auto step = level_.solver.stepCount();
         if (step == replay_.size()) {
@@ -298,14 +305,15 @@ private:
         int width, height;
         window_.drawableSize(width, height);
         if (width <= 0 || height <= 0) throw std::runtime_error("empty drawable");
-        const auto press = [&](SDL_Keycode key) {
+        const auto press = [&](SDL_Keycode key, bool repeat = false) {
             SDL_Event event{};
             event.type = SDL_KEYDOWN;
             event.key.keysym.sym = key;
+            event.key.repeat = repeat;
             if (SDL_PushEvent(&event) != 1) throw std::runtime_error("cannot enqueue SDL key");
             const auto input = window_.pollInput();
             if (input.actions.size() != 1) throw std::runtime_error("expected one keyboard action");
-            handle(input.actions.front());
+            handle(input.actions.front().action, input.actions.front().repeat);
         };
         const auto state = [](GLenum name) {
             GLint value;
@@ -419,6 +427,37 @@ private:
                       << " (" << path.size() << " moves)\n";
             if (i + 1 < levelIds.size()) handle(Action::NextLevel);
         }
+
+        changeLevel(0);
+        press(SDLK_d);
+        advance(0.04F);
+        const auto rolling = pixels();
+        press(SDLK_d, true);
+        press(SDLK_d);
+        press(SDLK_w);
+        if (level_.solver.stepCount() != 1 || changedPixels(rolling, pixels()) != 0) {
+            throw std::runtime_error("rapid input interrupted a roll");
+        }
+        advance(0.09F);
+        advance(Animation::rollDuration);
+        advance(Animation::rollDuration);
+        press(SDLK_d);
+        advance(0.05F);
+        press(SDLK_a);
+        if (!animation_.passage || !animation_.passage->entering || level_.solver.stepCount() != 4) {
+            throw std::runtime_error("rapid input interrupted room entry");
+        }
+        advance(0.16F);
+        if (!animation_.passage || animation_.passage->entering || level_.solver.stepCount() != 5) {
+            throw std::runtime_error("buffered exit did not follow entry");
+        }
+        press(SDLK_d);
+        press(SDLK_z);
+        advance(Passage::duration);
+        if (level_.solver.stepCount() != 4 || animation_.moving()) {
+            throw std::runtime_error("buffered movement survived undo");
+        }
+        std::cout << "Verified rapid movement, key repeat, queued room exit and undo\n";
 
         changeLevel(0);
         updateHud();
@@ -775,6 +814,7 @@ private:
         if (level_.solver.stepCount() || currentRoom() != 1) throw std::runtime_error("old history survived edit");
         handle(Action::Right);
         handle(Action::Right);
+        advance(Animation::rollDuration);
         if (!hud_.solved || level_.solver.stepCount() != 2) throw std::runtime_error("custom win failed");
         handle(Action::ButtonB);
         if (hud_.solved || level_.solver.stepCount() != 1) throw std::runtime_error("custom undo failed");
@@ -973,9 +1013,10 @@ private:
             bounds.include(space.transformPoint(room.point.vector - Vec3{0.17F, 0.17F, 0.17F}));
             bounds.include(space.transformPoint(room.point.vector + Vec3{1.04F, 1.04F, 1.04F}));
         }
-        // 主展厅两翼的展台拉宽了包围盒，默认视角下可以多占些横向空间。
-        const bool gallery = room.name == "gallery" && std::abs(std::sin(camera_.yaw())) < 0.5F;
-        camera_.fit(bounds.low, bounds.high, aspect, gallery ? 0.82F : 0.66F);
+        // 上下留给标题和操作提示，横向预留工坊工具栏，切换模式时保持缩放不变。
+        constexpr float horizontal = 1 - (PreviewLayout::left + PreviewLayout::width + 40) / 1024.0F;
+        constexpr float vertical = 0.72F;
+        camera_.fit(bounds.low, bounds.high, aspect * horizontal / vertical, vertical);
     }
 
     void updateHud() {
@@ -984,6 +1025,7 @@ private:
     }
 
     void clearMotion() {
+        pendingMoves_.clear();
         animation_ = {};
         particles_.clear(level_.solver.isWin());
     }
@@ -1050,7 +1092,7 @@ private:
         }
     }
 
-    void handle(Action action) {
+    void handle(Action action, bool repeat = false) {
         if (!replay_.empty()) {
             replay_.clear();
             notify("回放已停止");
@@ -1061,6 +1103,16 @@ private:
         const int previous = currentRoom();
         const auto count = levelIds.size() + (index_ == customIndex || custom_.has_value());
         if (!workshop_.active) {
+            const bool direction = action == Action::Up || action == Action::Down
+                                || action == Action::Left || action == Action::Right;
+            if (direction) {
+                // 手动连按按顺序落地。长按重复事件不入队，防止松手后继续走。
+                if (repeat && level_.solver.isWin()) return;
+                if (animation_.moving()) {
+                    if (!repeat && pendingMoves_.size() < 3) pendingMoves_.push_back(action);
+                    return;
+                }
+            }
             if (action == Action::Start) action = Action::ResetCamera;
             if (action == Action::LeftShoulder) action = Action::PreviousLevel;
             if (action == Action::RightShoulder) action = Action::NextLevel;
@@ -1080,7 +1132,10 @@ private:
             case Action::Fit: fitCamera(); break;
             case Action::OrbitLeft: camera_.orbit(-0.17F, 0); break;
             case Action::OrbitRight: camera_.orbit(0.17F, 0); break;
-            case Action::ToggleMode: workshop_.active = !workshop_.active; break;
+            case Action::ToggleMode:
+                pendingMoves_.clear();
+                workshop_.active = !workshop_.active;
+                break;
             case Action::ResetCamera:
                 camera_ = {};
                 fitCamera();

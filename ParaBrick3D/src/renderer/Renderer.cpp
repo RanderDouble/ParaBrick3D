@@ -112,7 +112,7 @@ uniform bool uPlayer;
 uniform bool uBoard;
 uniform bool uWall;
 uniform bool uParticles;
-uniform float uOpacity;
+uniform vec2 uTransition;
 uniform vec3 uEye;
 uniform vec3 uColor;
 uniform float uShininess;
@@ -188,7 +188,17 @@ void main() {
         return;
     }
     if (uTextured) {
-        fragColor = vec4(texture(uInterior, vec2(uMirror ? 1.0 - vUV.x : vUV.x, vUV.y)).rgb, uOpacity);
+        float alpha = 1.0;
+        if (uBackground) {
+            // 进箱时从中心展开，出箱时向中心收拢。只在过渡带内混合两间房。
+            vec2 size = vec2(textureSize(uInterior, 0));
+            float radius = length((vUV * 2.0 - 1.0) * size) / length(size);
+            const float feather = 0.14;
+            float edge = mix(-feather, 1.0 + feather, uTransition.x);
+            float outside = smoothstep(edge - feather, edge + feather, radius);
+            alpha = mix(outside, 1.0 - outside, uTransition.y);
+        }
+        fragColor = vec4(texture(uInterior, vec2(uMirror ? 1.0 - vUV.x : vUV.x, vUV.y)).rgb, alpha);
         return;
     }
     if (uMembrane) {
@@ -449,7 +459,7 @@ Renderer::Renderer(const std::filesystem::path& assets)
         glGetUniformLocation(program_, "uPointColor"), glGetUniformLocation(program_, "uTextured"),
         glGetUniformLocation(program_, "uMirror"), glGetUniformLocation(program_, "uBackground"),
         glGetUniformLocation(program_, "uPreview"), glGetUniformLocation(program_, "uPlayer"),
-        glGetUniformLocation(program_, "uOpacity"), glGetUniformLocation(program_, "uBoard"),
+        glGetUniformLocation(program_, "uTransition"), glGetUniformLocation(program_, "uBoard"),
         glGetUniformLocation(program_, "uParticles"), glGetUniformLocation(program_, "uWall"),
         glGetUniformLocation(program_, "uGhost"), glGetUniformLocation(program_, "uSharedFaces"),
         glGetUniformLocation(program_, "uSurface"), glGetUniformLocation(program_, "uLightViewProjection"),
@@ -772,7 +782,10 @@ void Renderer::bindView(const Room& room, const View& view) const {
         return;
     }
     const float aspect = static_cast<float>(view.width) / view.height;
-    auto viewProjection = view.camera->projection(aspect) * view.camera->view();
+    auto projection = view.camera->projection(aspect);
+    // 只平移主视图的投影中心，工坊侧栏不改变观察方向和子房间贴图。
+    projection(0, 2) -= view.offsetX;
+    auto viewProjection = projection * view.camera->view();
     auto eye = view.camera->position();
     if (view.mirrored) {
         viewProjection = viewProjection * roomMirror(room.width);
@@ -930,6 +943,8 @@ void Renderer::renderRoom(const Frame& frame, const View& view) const {
     const auto ghosts = drawBoard(frame.level, view.room, colors, frame.particles.victory(),
                                   view.depth ? BoardPass::Miniature : BoardPass::Main,
                                   view.depth ? nullptr : &projection, membranes);
+    // 剖切墙不写深度，先叠在地板上，让角色、箱面和工坊标记保留完整轮廓。
+    if (!view.depth) drawGhosts(ghosts, frame.level.solver.room(view.room));
     drawEntities(frame, view, membranes);
     if (view.depth) return;
     glUniform1i(uniforms_.board, GL_FALSE);
@@ -937,7 +952,6 @@ void Renderer::renderRoom(const Frame& frame, const View& view) const {
         if (frame.workshop.active) drawWorkshop(frame.level, frame.level.rooms[view.room], frame.workshop);
         drawParticles(frame.particles, view.room);
     }
-    drawGhosts(ghosts, frame.level.solver.room(view.room));
 }
 
 void Renderer::drawPreviews(const Workshop& workshop, int width, int height) const {
@@ -1069,7 +1083,6 @@ void Renderer::render(const Level& level, const Animation& animation, const Part
     }
     boundTexture_ = TextureKind::None;
     glUseProgram(program_);
-    glUniform1f(uniforms_.opacity, 1);
     const auto& player = level.solver.spot(parabox::PushSolver::playerId);
     const auto& passage = animation.passage;
     const auto mainView = [&](parabox::Spot spot, const OrbitCamera& activeCamera) {
@@ -1078,7 +1091,9 @@ void Renderer::render(const Level& level, const Animation& animation, const Part
         const float focal = activeCamera.projection(static_cast<float>(width) / height)(1, 1);
         const float span = room.width + room.height * std::sin(activeCamera.pitch());
         const float ratio = 0.25F * focal * span / activeCamera.distance();
-        return View{spot.room, 0, &activeCamera, width, height, spot.flip, ratio};
+        const bool sidebar = workshop.active && (workshop.previewCount() || workshop.tool == Tool::File);
+        const float offset = sidebar ? (PreviewLayout::left + PreviewLayout::width) / 1024.0F : 0.0F;
+        return View{spot.room, 0, &activeCamera, width, height, spot.flip, ratio, offset};
     };
     if (passage) {
         renderRoom({level, animation, particles, workshop, true}, mainView(passage->from, passage->previousCamera));
@@ -1100,7 +1115,8 @@ void Renderer::render(const Level& level, const Animation& animation, const Part
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glUniform1i(uniforms_.background, GL_TRUE);
         glUniform1i(uniforms_.textured, GL_TRUE);
-        glUniform1f(uniforms_.opacity, 1 - passage->amount());
+        const float t = passage->amount();
+        glUniform2f(uniforms_.transition, passage->entering ? t : 1 - t, passage->entering ? 0 : 1);
         glBindTexture(GL_TEXTURE_2D, transition_);
         drawScreen();
         glUniform1i(uniforms_.background, GL_FALSE);

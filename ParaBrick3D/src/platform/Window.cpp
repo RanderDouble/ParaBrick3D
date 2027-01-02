@@ -173,7 +173,7 @@ Input Window::pollInput() {
                 usingGamepad_ = false;
                 const auto action = keyAction(event.key.keysym.sym);
                 if (action && (!event.key.repeat || repeatable(*action))) {
-                    input.actions.push_back(*action);
+                    input.actions.push_back({*action, event.key.repeat != 0});
                 }
                 break;
             }
@@ -224,13 +224,13 @@ Input Window::pollInput() {
                 // 等 Start 松开再执行单键动作，先按住它再按 Select 退出时保护自建地图。
                 if (button == SDL_CONTROLLER_BUTTON_START) break;
                 if (const auto action = controllerAction(button, onTrimui_)) {
-                    input.actions.push_back(*action);
+                    input.actions.push_back({*action});
                 }
                 break;
             }
             case SDL_CONTROLLERBUTTONUP:
                 if (event.cbutton.button == SDL_CONTROLLER_BUTTON_START && controllers_.count(event.cbutton.which)) {
-                    input.actions.push_back(Action::Start);
+                    input.actions.push_back({Action::Start});
                 }
                 break;
             default:
@@ -244,7 +244,7 @@ Input Window::pollInput() {
         Controller& controller = entry.second;
         SDL_GameController* handle = controller.handle.get();
         if (const auto action = leftStickAction(handle, controller.leftStickEngaged)) {
-            input.actions.push_back(*action);
+            input.actions.push_back({*action});
         }
         input.orbitX += controllerAxis(handle, SDL_CONTROLLER_AXIS_RIGHTX) * orbitPixelsPerFrame;
         input.orbitY += controllerAxis(handle, SDL_CONTROLLER_AXIS_RIGHTY) * orbitPixelsPerFrame;

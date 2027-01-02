@@ -12,8 +12,13 @@ enum class Action {
     NextItem, NextObject, Lower, Raise, Showcase
 };
 
+struct ActionEvent {
+    Action action;
+    bool repeat{};
+};
+
 struct Input {
-    std::vector<Action> actions;
+    std::vector<ActionEvent> actions;
     bool quit{};
     float orbitX{}, orbitY{};
     float panX{}, panY{};

@@ -50,6 +50,7 @@ private:
         int width, height;
         bool mirrored{};
         float screenRatio{};
+        float offsetX{};
     };
 
     struct Mesh {
@@ -62,7 +63,7 @@ private:
         GLint viewProjection, model, normalMatrix, eye;
         GLint color, shininess, emission;
         GLint direction, directionalColor, pointPosition, pointColor;
-        GLint textured, mirror, background, preview, player, opacity, board, particles;
+        GLint textured, mirror, background, preview, player, transition, board, particles;
         GLint wall, ghost, sharedFaces, surface;
         GLint lightViewProjection, useShadow, membrane, phase;
     };
